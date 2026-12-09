@@ -48,7 +48,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 /* Poster boxes, cards and rows */
 .pwrap{position:relative;aspect-ratio:2/3;background:#26272b;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pwrap::before{content:attr(data-ini);font:600 26px Georgia,serif;color:#5a4d34;letter-spacing:3px}
-.pwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .pwrap img.broken{display:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
@@ -63,7 +63,7 @@ a.card:active,a.lrow:active{transform:scale(.98)}
 .lrow .tx{min-width:0;flex:1}
 .lrow h3{font:600 14px/1.3 Georgia,serif;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lrow .plat{font-size:12px;color:var(--muted);margin-top:3px}
-.badge{position:absolute;top:8px;left:8px;z-index:2;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:#444;color:#fff}
+.badge{position:absolute;top:8px;left:8px;z-index:4;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:#444;color:#fff}
 .badge.in{position:static;display:inline-block;margin-top:5px}
 .badge[data-s="Complete"]{background:#7fb685;color:#10301a}
 .badge[data-s="Ongoing"]{background:#d9a441;color:#3a2a05}
@@ -140,7 +140,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 
 
 /* Poster overlays: platform is always visible; status appears only when an admin has set it. */
-.platform-tag{position:absolute;right:7px;bottom:7px;z-index:3;max-width:calc(100% - 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600;letter-spacing:.2px;padding:3px 7px;border-radius:6px;background:rgba(15,16,19,.88);color:#f0dfb5;border:1px solid rgba(210,176,112,.45)}
+.platform-tag{position:absolute;right:7px;bottom:7px;z-index:5;max-width:calc(100% - 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600;letter-spacing:.2px;padding:3px 7px;border-radius:6px;background:rgba(15,16,19,.88);color:#f0dfb5;border:1px solid rgba(210,176,112,.45)}
 .pwrap .badge{top:7px;left:7px}
 .tablewrap td:first-child,.tablewrap th:first-child{width:58px!important;min-width:58px!important;max-width:58px!important}.serial{width:58px;min-width:58px;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums}
 .req .rhead .pwrap{position:relative}
@@ -318,7 +318,7 @@ document.querySelectorAll(".bottomnav button").forEach(b=>b.onclick=()=>tab(b.da
 /* ---------- Library ---------- */
 function cardHtml(x,grid){
   const link=safeUrl(x.watch_link);
-  const badge=x.status_set?`<span class="badge" data-s="${esc(x.drama_status)}">${esc(x.drama_status)}</span>`:"";
+  const badge=Number(x.status_set)===1?`<span class="badge" data-s="${esc(x.drama_status)}">${esc(x.drama_status)}</span>`:"";
   const plat=x.platform?`<div class="plat">${esc(x.platform)}</div>`:`<div class="plat"></div>`;
   const posterLabels=`${x.platform?`<span class="platform-tag">${esc(x.platform)}</span>`:""}${badge}`;
   const open=link?`<a class="${grid?"card":"lrow"}" href="${esc(link)}" target="_blank" rel="noopener">`:`<div class="${grid?"card":"lrow"}">`;
@@ -590,7 +590,14 @@ $("sendReply").onclick=async()=>{
 async function loadAdminsList(){
   try{
     const a=await api("/api/admin/admins");
-    $("adminList").innerHTML=a.items.map(m=>`<div class="panel manage-row"><div class="t"><b>${esc(m.admin_name)}</b><div class="muted small">ID ${esc(m.telegram_user_id)}${m.is_you?' <span class="tag">You</span>':""}${m.protected?' <span class="tag">Owner</span>':""}</div></div>${(m.protected||m.is_you)?"":`<button class="btn rmAdmin" data-id="${esc(m.telegram_user_id)}">Remove</button>`}</div>`).join("")||"<p class=muted>No admins.</p>";
+    $("adminList").innerHTML=a.items.map(m=>`<div class="panel manage-row"><div class="t"><b>${esc(m.admin_name)}</b><div class="muted small">ID ${esc(m.telegram_user_id)}${m.is_you?' <span class="tag">You</span>':""}${m.protected?' <span class="tag">Owner</span>':""}</div>${m.protected&&m.is_you?`<div class="row" style="margin-top:9px"><input class="ownerNameInput" value="${esc(m.admin_name)}" maxlength="120" aria-label="Owner display name"><button class="btn saveOwnerName" data-id="${esc(m.telegram_user_id)}">Save name</button></div>`:""}</div>${(m.protected||m.is_you)?"":`<button class="btn rmAdmin" data-id="${esc(m.telegram_user_id)}">Remove</button>`}</div>`).join("")||"<p class=muted>No admins.</p>";
+    document.querySelectorAll(".saveOwnerName").forEach(b=>b.onclick=async()=>{
+      const input=b.parentElement.querySelector(".ownerNameInput"),name=input.value.trim();
+      if(!name){showError(new Error("Enter a display name."));return}
+      b.disabled=true;
+      try{await api("/api/admin/admins",{method:"PATCH",body:JSON.stringify({telegram_user_id:b.dataset.id,admin_name:name})});loadAdminsList()}
+      catch(e){showError(e);b.disabled=false}
+    });
     document.querySelectorAll(".rmAdmin").forEach(b=>b.onclick=async()=>{
       if(!confirm("Remove this admin?"))return;
       try{await api("/api/admin/admins",{method:"PATCH",body:JSON.stringify({telegram_user_id:b.dataset.id})});loadAdminsList()}catch(e){showError(e)}
