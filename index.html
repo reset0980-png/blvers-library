@@ -1,12 +1,82 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>BLvers Library</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#111214;--panel:#1b1c1f;--gold:#c5a56a;--ivory:#f2eadb;--muted:#aaa39a;--line:#51442e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font:15px system-ui,-apple-system,sans-serif}header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--line)}h1{font:600 24px Georgia,serif;letter-spacing:2px;color:var(--gold);margin:0}header p{color:var(--muted);margin:7px 0 0;font-size:12px;letter-spacing:2px}.wrap{max-width:850px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tabs button,.btn{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;padding:10px 13px}.tabs button.active,.btn.primary{background:var(--gold);color:#171512}.panel{background:var(--panel);border:1px solid #37302a;border-radius:14px;padding:14px;margin:12px 0}.muted{color:var(--muted);font-size:13px}.gold{color:var(--gold)}input,textarea,select{width:100%;background:#101113;color:var(--ivory);border:1px solid #51442e;border-radius:9px;padding:12px;margin:6px 0 10px;font:inherit}textarea{min-height:75px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.drama{overflow:hidden;padding:0}.drama img{width:100%;height:190px;object-fit:cover;background:#292929}.drama .inside{padding:10px}.drama h3{font:16px Georgia;margin:0 0 6px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.btn{cursor:pointer}.btn:disabled{opacity:.5}.status{font-size:12px;color:var(--gold)}.request{border-left:2px solid var(--gold)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:9px;border-bottom:1px solid #39332a;font-size:13px;vertical-align:top}th{color:var(--gold)}.notice{padding:10px;border:1px solid var(--line);border-radius:9px;margin:10px 0;color:var(--gold)}a{color:var(--gold)}.small{font-size:12px}
+:root{--bg:#111214;--panel:#1b1c1f;--gold:#c5a56a;--ivory:#f2eadb;--muted:#aaa39a;--line:#51442e;--ok:#7fb685;--warn:#d9a441;--bad:#cf6b64;--info:#7da7d9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ivory);font:15px system-ui,-apple-system,sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--line)}
+h1{font:600 24px Georgia,serif;letter-spacing:2px;color:var(--gold);margin:0}
+header p{color:var(--muted);margin:7px 0 0;font-size:12px;letter-spacing:2px}
+.wrap{max-width:850px;margin:auto;padding:16px}
+h2,h3{margin:14px 0 8px}
+.panel{background:var(--panel);border:1px solid #37302a;border-radius:14px;padding:14px;margin:12px 0}
+.muted{color:var(--muted);font-size:13px}
+.gold{color:var(--gold)}
+.small{font-size:12px}
+a{color:var(--gold)}
+label{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+input,textarea,select{width:100%;background:#101113;color:var(--ivory);border:1px solid #51442e;border-radius:9px;padding:12px;margin:6px 0 10px;font:inherit}
+textarea{min-height:75px}
+input[type=file]{padding:9px;font-size:13px}
+input[type=file]::file-selector-button{background:var(--gold);color:#171512;border:0;border-radius:7px;padding:8px 12px;margin-right:10px;font:inherit;font-size:13px}
+.btn{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;padding:10px 13px;cursor:pointer;font:inherit}
+.btn.primary{background:var(--gold);color:#171512;border-color:var(--gold)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.status{font-size:12px;color:var(--gold)}
+.request{border-left:2px solid var(--gold)}
+.pager{display:flex;gap:8px;align-items:center;margin:16px 0}
+.pager span{flex:2;text-align:center}
+.pager .btn{flex:1}
+
+/* Drama cards */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.card{display:block;color:inherit;text-decoration:none;background:var(--panel);border:1px solid #37302a;border-radius:14px;overflow:hidden}
+a.card:active{transform:scale(.98)}
+.pwrap{aspect-ratio:2/3;background:#26272b}
+.pwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.noposter{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 28px Georgia,serif;color:#4a3f2b;letter-spacing:3px}
+.card h3{font:600 14px/1.3 Georgia,serif;margin:0;padding:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2.6em + 20px)}
+
+/* Bottom navigation */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#16171a;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.bottomnav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10.5px;padding:6px 0;letter-spacing:.3px;cursor:pointer}
+.bottomnav button.active{color:var(--gold)}
+.bottomnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Admin spreadsheet */
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.seg button{flex:1;background:transparent;color:var(--gold);border:0;padding:10px;font:inherit;cursor:pointer}
+.seg button.active{background:var(--gold);color:#171512}
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#15161a;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;min-width:1180px;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #2e2920;border-right:1px solid #24211b;font-size:13px;vertical-align:top;background:#15161a}
+th{position:sticky;top:0;z-index:2;background:#201d16;color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+tbody tr:nth-child(even) td{background:#181a1e}
+td:first-child,th:first-child{position:sticky;left:0;z-index:1;min-width:170px;max-width:170px;box-shadow:2px 0 0 #3a3220}
+th:first-child{z-index:3}
+td select,td input,td textarea{margin:0;padding:8px;font-size:13px;min-width:130px}
+td textarea{min-width:210px;height:66px;min-height:66px}
+td input.link{min-width:190px}
+select.ws[data-s="Pending"]{color:var(--muted)}
+select.ws[data-s="Under Review"]{color:var(--info);border-color:var(--info)}
+select.ws[data-s="Work in Progress"],select.ws[data-s="Ongoing"]{color:var(--warn);border-color:var(--warn)}
+select.ws[data-s="Incomplete Series"],select.ws[data-s="Not Found Yet"]{color:#e0884f;border-color:#e0884f}
+select.ws[data-s="Uploaded"]{color:var(--ok);border-color:var(--ok)}
+select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:2px 8px;margin-top:6px}
+.manage-row{display:flex;gap:10px;align-items:center}
+.manage-row .t{flex:1;min-width:0}
+.manage-row .btn{flex:0 0 auto}
+.thumb{width:60px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 </style></head>
 <body>
 <header><h1>BLVERS LIBRARY</h1><p>THE PRIVATE COLLECTION</p></header>
@@ -14,62 +84,267 @@
 <div id="login" class="panel">Open BLvers Library from its Telegram bot menu to sign in securely.</div>
 <div id="app" class="hidden">
 <div class="muted" id="hello"></div>
-<nav class="tabs"><button data-tab="library" class="active">Library</button><button data-tab="requests">My Requests</button><button data-tab="submit">Request a Drama</button><button data-tab="admin" id="adminTab" class="hidden">Admin</button></nav>
+
 <section id="library">
 <input id="search" placeholder="Search dramas..." autocomplete="off">
-<div id="dramas" class="grid"></div><div class="row"><button class="btn" id="prev">Previous</button><span class="muted" id="pageInfo"></span><button class="btn" id="next">Next</button></div>
+<div id="dramas" class="grid"></div>
+<div class="pager"><button class="btn" id="prev">Previous</button><span class="muted" id="pageInfo"></span><button class="btn" id="next">Next</button></div>
 </section>
-<section id="requests" class="hidden"><h2 class="gold">My Requests</h2><div id="myRequests"></div><h3 class="gold">Status History</h3><div id="myHistory"></div></section>
+
 <section id="submit" class="hidden"><h2 class="gold">Submit a Request</h2>
 <label>Drama title *</label><input id="reqTitle" maxlength="200" placeholder="Drama title">
-<label>Poster image URL (optional)</label><input id="reqPoster" placeholder="https://…">
+<label>Poster image (optional)</label><input id="reqPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
 <label>Platform</label><input id="reqPlatform" placeholder="Platform">
 <label>Drama link</label><input id="reqLink" placeholder="Link">
-<label>Additional details</label><textarea id="reqDetails" placeholder="Anything else we should know?"></textarea><button class="btn primary" id="sendRequest">Submit request</button><div id="submitMsg" class="muted"></div></section>
+<label>Additional details</label><textarea id="reqDetails" placeholder="Anything else we should know?"></textarea>
+<button class="btn primary" id="sendRequest">Submit request</button><div id="submitMsg" class="muted"></div></section>
+
+<section id="requests" class="hidden"><h2 class="gold">My Requests</h2><div id="myRequests"></div><h3 class="gold">Status History</h3><div id="myHistory"></div></section>
+
+<section id="bookmarks" class="hidden"><h2 class="gold">Bookmarks</h2>
+<div class="panel" style="text-align:center;padding:34px 14px"><div class="gold" style="font:600 20px Georgia,serif;letter-spacing:1px">Coming soon</div><p class="muted">Save your favourite dramas here for quick access. This feature is on its way.</p></div></section>
+
 <section id="admin" class="hidden"><h2 class="gold">Admin Dashboard</h2>
 <div class="row"><input id="adminSearch" placeholder="Search requests"><button class="btn" id="adminRefresh">Refresh</button></div>
+<div class="seg"><button id="admActive" class="active">Active</button><button id="admHistory">History</button></div>
 <div class="tablewrap"><table><thead><tr><th>Request</th><th>Member</th><th>Platform</th><th>Work status</th><th>Drama status</th><th>Assigned admin</th><th>Admin notes</th><th>Link</th><th>Save</th></tr></thead><tbody id="adminRows"></tbody></table></div>
-<div class="row"><button class="btn" id="adminPrev">Previous</button><span id="adminPage" class="muted"></span><button class="btn" id="adminNext">Next</button></div>
-<hr style="border-color:#51442e;margin:22px 0"><h3 class="gold">Add a Drama</h3>
-<input id="newTitle" placeholder="Title"><input id="newPoster" placeholder="Poster image URL (optional)"><input id="newPlatform" placeholder="Platform"><input id="newWatch" placeholder="Watch link"><textarea id="newDetails" placeholder="Details"></textarea><select id="newDramaStatus"><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select><button class="btn primary" id="addDrama">Add drama</button><div id="adminMsg" class="muted"></div>
-<hr style="border-color:#51442e;margin:22px 0"><h3 class="gold">Edit Existing Dramas</h3>
+<div class="pager"><button class="btn" id="adminPrev">Previous</button><span id="adminPage" class="muted"></span><button class="btn" id="adminNext">Next</button></div>
+<hr><h3 class="gold">Add a Drama</h3>
+<input id="newTitle" placeholder="Title">
+<label>Poster image (optional)</label><input id="newPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
+<input id="newPlatform" placeholder="Platform"><input id="newWatch" placeholder="Watch link"><textarea id="newDetails" placeholder="Details"></textarea>
+<select id="newDramaStatus"><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select>
+<button class="btn primary" id="addDrama">Add drama</button><div id="adminMsg" class="muted"></div>
+<hr><h3 class="gold">Edit Existing Dramas</h3>
 <input id="dramaManageSearch" placeholder="Find a drama to edit"><div id="dramaManageRows"></div>
-<div id="editDramaBox" class="panel hidden"><h3 class="gold">Edit Drama</h3><input id="editDramaId" type="hidden"><label>Title</label><input id="editDramaTitle"><label>Poster URL</label><input id="editDramaPoster" placeholder="https://…"><label>Platform</label><input id="editDramaPlatform"><label>Watch link</label><input id="editDramaWatch"><label>Details</label><textarea id="editDramaDetails"></textarea><label>Status</label><select id="editDramaStatus"><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select><div class="row"><button class="btn primary" id="saveDramaEdit">Save changes</button><button class="btn" id="cancelDramaEdit">Cancel</button></div><div id="editDramaMsg" class="muted"></div></div>
+<div id="editDramaBox" class="panel hidden"><h3 class="gold">Edit Drama</h3><input id="editDramaId" type="hidden"><label>Title</label><input id="editDramaTitle">
+<label>Poster</label><img id="editPosterPreview" class="thumb hidden" alt=""><div class="muted small" id="editPosterNote"></div>
+<input id="editDramaPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
+<label>Platform</label><input id="editDramaPlatform"><label>Watch link</label><input id="editDramaWatch"><label>Details</label><textarea id="editDramaDetails"></textarea><label>Status</label><select id="editDramaStatus"><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select>
+<div class="row"><button class="btn primary" id="saveDramaEdit">Save changes</button><button class="btn" id="cancelDramaEdit">Cancel</button></div><div id="editDramaMsg" class="muted"></div></div>
 </section>
+
+<nav class="bottomnav" id="nav">
+<button data-tab="library" class="active"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>Library</button>
+<button data-tab="submit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Request</button>
+<button data-tab="requests"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My Requests</button>
+<button data-tab="bookmarks"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Bookmarks</button>
+<button data-tab="admin" id="adminTab" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg>Admin</button>
+</nav>
 </div></div>
 <script>
 const API="https://blvers-library-api.reset0980.workers.dev";
 const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const initData=tg?.initData||""; let page=1,totalPages=1,adminPage=1,adminPages=1,admins=[];
+const initData=tg?.initData||"";
+let page=1,totalPages=1,adminPage=1,adminPages=1,admins=[],adminArchive=false,editPoster="";
 const $=id=>document.getElementById(id);
-async function api(path,opts={}){const h={"X-Telegram-Init-Data":initData,...(opts.headers||{})};if(opts.body && !(opts.body instanceof FormData))h["Content-Type"]="application/json";const r=await fetch(API+path,{...opts,headers:h});const d=await r.json().catch(()=>({error:"Unexpected server response"}));if(!r.ok)throw Object.assign(new Error(d.error||d.message||"Request failed"),{data:d,status:r.status});return d}
+const MAX_IMG=5*1024*1024;
+
+async function api(path,opts={}){
+  const h={"X-Telegram-Init-Data":initData,...(opts.headers||{})};
+  if(opts.body && !(opts.body instanceof FormData))h["Content-Type"]="application/json";
+  const r=await fetch(API+path,{...opts,headers:h});
+  const d=await r.json().catch(()=>({error:"Unexpected server response"}));
+  if(!r.ok)throw Object.assign(new Error(d.error||d.message||"Request failed"),{data:d,status:r.status});
+  return d;
+}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function tab(name){document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));$(name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));if(name==="requests")loadMine();if(name==="admin"){loadAdmin();loadDramaManager()}}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-
-async function loadDramas(){const q=encodeURIComponent($("search").value.trim());const d=await api(`/api/dramas?q=${q}&page=${page}`);totalPages=d.pages;$("pageInfo").textContent=`Page ${d.page} of ${d.pages} · ${d.total} dramas`;$("prev").disabled=page<=1;$("next").disabled=page>=totalPages;$("dramas").innerHTML=d.items.map(x=>`<article class="panel drama">${x.poster_url?`<img src="${esc(x.poster_url.startsWith("/")?API+x.poster_url:x.poster_url)}">`:""}<div class="inside"><h3>${esc(x.title)}</h3><div class="muted">${esc(x.platform||"")}</div>${x.watch_link?`<p><a href="${esc(x.watch_link)}" target="_blank">Open watch link ↗</a></p>`:""}${x.details?`<p class="small">${esc(x.details)}</p>`:""}</div></article>`).join("")||"<p class=muted>No dramas found.</p>"}
-
-$("search").oninput=()=>{page=1;loadDramas().catch(showError)};$("prev").onclick=()=>{page=Math.max(1,page-1);loadDramas()};$("next").onclick=()=>{page=Math.min(totalPages,page+1);loadDramas()};
+function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""}
+function posterSrc(u){return u.startsWith("/")?API+u:u}
 function showError(e){alert(e.message||"Something went wrong")}
 
-async function loadMine(){try{const [r,h]=await Promise.all([api("/api/requests"),api("/api/requests/history")]);$("myRequests").innerHTML=r.items.map(x=>`<div class="panel request"><b>${esc(x.title)}</b><div class="status">${esc(x.work_status)}</div><div class="muted">${esc(x.request_id)} · ${esc(x.created_at)}</div>${x.link?`<a href="${esc(x.link)}" target="_blank">Drama link</a>`:""}</div>`).join("")||"<p class=muted>No requests yet.</p>";$("myHistory").innerHTML=h.items.map(x=>`<div class="muted panel">${esc(x.request_id)} · ${esc(x.old_status||"New")} → ${esc(x.new_status||"")} · ${esc(x.changed_by||"")} · ${esc(x.changed_at||"")}</div>`).join("")||"<p class=muted>No history yet.</p>"}catch(e){showError(e)}}
+async function uploadPoster(file,forRequest){
+  if(!file)return "";
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+  if(file.size>MAX_IMG)throw new Error("Image must be under 5 MB.");
+  const fd=new FormData();fd.append("file",file);
+  const d=await api("/api/upload",{method:"POST",body:fd,headers:forRequest?{"X-Upload-For":"request"}:{}});
+  return d.poster_url||"";
+}
 
-$("sendRequest").onclick=async()=>{const msg=$("submitMsg");try{msg.textContent="Submitting…";const body={title:$("reqTitle").value,poster_url:$("reqPoster").value.trim(),platform:$("reqPlatform").value,link:$("reqLink").value,details:$("reqDetails").value};let d;try{d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}catch(e){if(e.status===409&&e.data?.duplicate){const found=[...(e.data.requests||[]).map(x=>x.title),...(e.data.dramas||[]).map(x=>x.title)].join(", ");if(!confirm(`Possible duplicate found: ${found}. Submit anyway?`)){msg.textContent="Submission cancelled.";return}body.confirm_duplicate=true;d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}else throw e}msg.textContent=`Submitted! Request ID: ${d.request_id}`;$("reqTitle").value="";$("reqPoster").value="";$("reqPlatform").value="";$("reqLink").value="";$("reqDetails").value=""}catch(e){msg.textContent=e.message}};
+function tab(name){
+  document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));
+  $(name).classList.remove("hidden");
+  document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  window.scrollTo(0,0);
+  if(name==="requests")loadMine();
+  if(name==="admin"){loadAdmin();loadDramaManager()}
+}
+document.querySelectorAll(".bottomnav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 
+/* ---------- Library ---------- */
+async function loadDramas(){
+  const q=encodeURIComponent($("search").value.trim());
+  const d=await api(`/api/dramas?q=${q}&page=${page}`);
+  totalPages=d.pages;
+  $("pageInfo").textContent=`Page ${d.page} of ${d.pages} · ${d.total} dramas`;
+  $("prev").disabled=page<=1;$("next").disabled=page>=totalPages;
+  $("dramas").innerHTML=d.items.map(x=>{
+    const link=safeUrl(x.watch_link);
+    const img=x.poster_url?`<img loading="lazy" alt="" src="${esc(posterSrc(x.poster_url))}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noposter',textContent:'BL'}))">`:`<div class="noposter">BL</div>`;
+    const inner=`<div class="pwrap">${img}</div><h3>${esc(x.title)}</h3>`;
+    return link?`<a class="card" href="${esc(link)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="card">${inner}</div>`;
+  }).join("")||"<p class=muted>No dramas found.</p>";
+}
+let searchTimer=null;
+$("search").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;loadDramas().catch(showError)},250)};
+$("prev").onclick=()=>{page=Math.max(1,page-1);window.scrollTo(0,0);loadDramas().catch(showError)};
+$("next").onclick=()=>{page=Math.min(totalPages,page+1);window.scrollTo(0,0);loadDramas().catch(showError)};
+$("dramas").addEventListener("click",e=>{
+  const a=e.target.closest("a.card");
+  if(!a||!tg)return;
+  const h=a.getAttribute("href");
+  if(/^https?:\/\/t\.me\//i.test(h)&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(h)}
+});
+
+/* ---------- My Requests ---------- */
+async function loadMine(){
+  try{
+    const [r,h]=await Promise.all([api("/api/requests"),api("/api/requests/history")]);
+    $("myRequests").innerHTML=r.items.map(x=>{
+      const link=safeUrl(x.link);
+      return `<div class="panel request"><b>${esc(x.title)}</b><div class="status">${esc(x.work_status)}</div><div class="muted">${esc(x.request_id)} · ${esc(x.created_at)}</div>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Drama link</a>`:""}</div>`;
+    }).join("")||"<p class=muted>No requests yet.</p>";
+    $("myHistory").innerHTML=h.items.map(x=>`<div class="muted panel">${esc(x.request_id)} · ${esc(x.old_status||"New")} → ${esc(x.new_status||"")} · ${esc(x.changed_by||"")} · ${esc(x.changed_at||"")}</div>`).join("")||"<p class=muted>No history yet.</p>";
+  }catch(e){showError(e)}
+}
+
+/* ---------- Submit request ---------- */
+$("sendRequest").onclick=async()=>{
+  const msg=$("submitMsg"),btn=$("sendRequest");
+  btn.disabled=true;
+  try{
+    msg.textContent="Submitting…";
+    const file=$("reqPosterFile").files[0];
+    let poster="";
+    if(file){msg.textContent="Uploading poster…";poster=await uploadPoster(file,true);msg.textContent="Submitting…"}
+    const body={title:$("reqTitle").value,poster_url:poster,platform:$("reqPlatform").value,link:$("reqLink").value,details:$("reqDetails").value};
+    let d;
+    try{d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}
+    catch(e){
+      if(e.status===409&&e.data?.duplicate){
+        const found=[...(e.data.requests||[]).map(x=>x.title),...(e.data.dramas||[]).map(x=>x.title)].join(", ");
+        if(!confirm(`Possible duplicate found: ${found}. Submit anyway?`)){msg.textContent="Submission cancelled.";return}
+        body.confirm_duplicate=true;
+        d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)});
+      }else throw e;
+    }
+    msg.textContent=`Submitted! Request ID: ${d.request_id}`;
+    $("reqTitle").value="";$("reqPosterFile").value="";$("reqPlatform").value="";$("reqLink").value="";$("reqDetails").value="";
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
+
+/* ---------- Admin: requests spreadsheet ---------- */
 const work=["Pending","Under Review","Work in Progress","Ongoing","Incomplete Series","Not Found Yet","Uploaded","Declined"], drama=["Ongoing","Complete","Cancelled"];
 
-async function loadAdmin(){try{const [d,a]=await Promise.all([api(`/api/admin/requests?q=${encodeURIComponent($("adminSearch").value)}&page=${adminPage}`),api("/api/admin/admins")]);admins=a.items;adminPages=d.pages;$("adminPage").textContent=`Page ${d.page} of ${d.pages} · ${d.total} requests`;$("adminRows").innerHTML=d.items.map(x=>`<tr data-id="${esc(x.request_id)}"><td><b>${esc(x.title)}</b><div class=small>${esc(x.request_id)}</div>${x.poster_url?`<a href="${esc(x.poster_url.startsWith("/")?API+x.poster_url:x.poster_url)}" target=_blank>Poster</a>`:""}</td><td>${esc(x.first_name)}<div class=small>@${esc(x.username)}</div></td><td>${esc(x.platform)}</td><td><select class=ws>${work.map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td><td><select class=ds>${drama.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td><td><select class=as><option value="">Unassigned</option>${admins.map(a=>`<option ${a.admin_name===x.assigned_admin?"selected":""}>${esc(a.admin_name)}</option>`).join("")}</select></td><td><textarea class=notes>${esc(x.admin_notes||"")}</textarea></td><td><input class=link value="${esc(x.link||"")}"></td><td><button class="btn save">Save</button><div class=small>${x.archived?"Archived":""}</div></td></tr>`).join("");document.querySelectorAll(".save").forEach(b=>b.onclick=async()=>{const tr=b.closest("tr");try{await api("/api/admin/requests",{method:"PATCH",body:JSON.stringify({request_id:tr.dataset.id,work_status:tr.querySelector(".ws").value,drama_status:tr.querySelector(".ds").value,assigned_admin:tr.querySelector(".as").value,admin_notes:tr.querySelector(".notes").value,link:tr.querySelector(".link").value})});b.textContent="Saved";setTimeout(()=>b.textContent="Save",1200)}catch(e){showError(e)}})}catch(e){$("adminRows").innerHTML=`<tr><td>${esc(e.message)}</td></tr>`}}
+async function loadAdmin(){
+  try{
+    const arch=adminArchive?"&archive=history":"";
+    const [d,a]=await Promise.all([api(`/api/admin/requests?q=${encodeURIComponent($("adminSearch").value)}&page=${adminPage}${arch}`),api("/api/admin/admins")]);
+    admins=a.items;adminPages=d.pages;
+    $("adminPage").textContent=`Page ${d.page} of ${d.pages} · ${d.total} requests`;
+    $("adminRows").innerHTML=d.items.map(x=>{
+      const poster=x.poster_url?`<div><a href="${esc(posterSrc(x.poster_url))}" target="_blank" rel="noopener">Poster</a></div>`:"";
+      return `<tr data-id="${esc(x.request_id)}"><td><b>${esc(x.title)}</b><div class="small muted">${esc(x.request_id)}</div>${poster}</td>`
+      +`<td>${esc(x.first_name)}<div class="small muted">@${esc(x.username)}</div></td>`
+      +`<td>${esc(x.platform)}</td>`
+      +`<td><select class="ws" data-s="${esc(x.work_status)}">${work.map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td>`
+      +`<td><select class="ds">${drama.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td>`
+      +`<td><select class="as"><option value="">Unassigned</option>${admins.map(m=>`<option ${m.admin_name===x.assigned_admin?"selected":""}>${esc(m.admin_name)}</option>`).join("")}</select></td>`
+      +`<td><textarea class="notes">${esc(x.admin_notes||"")}</textarea></td>`
+      +`<td><input class="link" value="${esc(x.link||"")}"></td>`
+      +`<td><button class="btn save">Save</button>${x.archived?`<div><span class="tag">Archived</span></div>`:""}</td></tr>`;
+    }).join("")||`<tr><td colspan="9" class="muted">No requests here.</td></tr>`;
+    document.querySelectorAll("#adminRows select.ws").forEach(s=>s.onchange=()=>s.dataset.s=s.value);
+    document.querySelectorAll(".save").forEach(b=>b.onclick=async()=>{
+      const tr=b.closest("tr");
+      try{
+        const r=await api("/api/admin/requests",{method:"PATCH",body:JSON.stringify({request_id:tr.dataset.id,work_status:tr.querySelector(".ws").value,drama_status:tr.querySelector(".ds").value,assigned_admin:tr.querySelector(".as").value,admin_notes:tr.querySelector(".notes").value,link:tr.querySelector(".link").value})});
+        b.textContent="Saved";setTimeout(()=>b.textContent="Save",1200);
+        if(!!r.archived!==adminArchive)setTimeout(loadAdmin,700);
+      }catch(e){showError(e)}
+    });
+  }catch(e){$("adminRows").innerHTML=`<tr><td colspan="9">${esc(e.message)}</td></tr>`}
+}
+$("adminRefresh").onclick=()=>{adminPage=1;loadAdmin()};
+$("adminSearch").onkeydown=e=>{if(e.key==="Enter"){adminPage=1;loadAdmin()}};
+$("adminPrev").onclick=()=>{adminPage=Math.max(1,adminPage-1);loadAdmin()};
+$("adminNext").onclick=()=>{adminPage=Math.min(adminPages,adminPage+1);loadAdmin()};
+function setArchiveView(h){adminArchive=h;adminPage=1;$("admActive").classList.toggle("active",!h);$("admHistory").classList.toggle("active",h);loadAdmin()}
+$("admActive").onclick=()=>setArchiveView(false);
+$("admHistory").onclick=()=>setArchiveView(true);
 
-$("adminRefresh").onclick=()=>{adminPage=1;loadAdmin()};$("adminSearch").onkeydown=e=>{if(e.key==="Enter"){adminPage=1;loadAdmin()}};$("adminPrev").onclick=()=>{adminPage=Math.max(1,adminPage-1);loadAdmin()};$("adminNext").onclick=()=>{adminPage=Math.min(adminPages,adminPage+1);loadAdmin()};
+/* ---------- Admin: add drama ---------- */
+$("addDrama").onclick=async()=>{
+  const btn=$("addDrama"),msg=$("adminMsg");
+  btn.disabled=true;
+  try{
+    const file=$("newPosterFile").files[0];
+    if(file)msg.textContent="Uploading poster…";
+    const poster=await uploadPoster(file,false);
+    await api("/api/admin/dramas",{method:"POST",body:JSON.stringify({title:$("newTitle").value,poster_url:poster,platform:$("newPlatform").value,watch_link:$("newWatch").value,details:$("newDetails").value,drama_status:$("newDramaStatus").value})});
+    msg.textContent="Drama added.";
+    $("newTitle").value="";$("newPosterFile").value="";$("newPlatform").value="";$("newWatch").value="";$("newDetails").value="";
+    loadDramas();loadDramaManager();
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
 
-$("addDrama").onclick=async()=>{try{const poster=$("newPoster").value.trim();await api("/api/admin/dramas",{method:"POST",body:JSON.stringify({title:$("newTitle").value,poster_url:poster,platform:$("newPlatform").value,watch_link:$("newWatch").value,details:$("newDetails").value,drama_status:$("newDramaStatus").value})});$("adminMsg").textContent="Drama added.";loadDramas()}catch(e){$("adminMsg").textContent=e.message}};
-
+/* ---------- Admin: edit dramas ---------- */
 let manageTimer=null;
-async function loadDramaManager(){try{const q=encodeURIComponent($("dramaManageSearch").value.trim());const d=await api(`/api/admin/dramas?q=${q}&page=1`);$("dramaManageRows").innerHTML=d.items.map(x=>`<div class="panel row"><span><b>${esc(x.title)}</b><div class="muted small">ID ${x.id}</div></span><button class="btn editDrama" data-id="${x.id}">Edit</button></div>`).join("")||"<p class=muted>No dramas found.</p>";document.querySelectorAll(".editDrama").forEach(b=>b.onclick=()=>{const x=d.items.find(v=>v.id===Number(b.dataset.id));if(!x)return;$("editDramaId").value=x.id;$("editDramaTitle").value=x.title||"";$("editDramaPoster").value=x.poster_url||"";$("editDramaPlatform").value=x.platform||"";$("editDramaWatch").value=x.watch_link||"";$("editDramaDetails").value=x.details||"";$("editDramaStatus").value=x.drama_status||"Ongoing";$("editDramaBox").classList.remove("hidden");$("editDramaMsg").textContent="";$("editDramaBox").scrollIntoView({behavior:"smooth",block:"start"})})}catch(e){$("dramaManageRows").textContent=e.message}}
+async function loadDramaManager(){
+  try{
+    const q=encodeURIComponent($("dramaManageSearch").value.trim());
+    const d=await api(`/api/admin/dramas?q=${q}&page=1`);
+    $("dramaManageRows").innerHTML=d.items.map(x=>`<div class="panel manage-row"><div class="t"><b>${esc(x.title)}</b><div class="muted small">ID ${x.id}</div></div><button class="btn editDrama" data-id="${x.id}">Edit</button></div>`).join("")||"<p class=muted>No dramas found.</p>";
+    document.querySelectorAll(".editDrama").forEach(b=>b.onclick=()=>{
+      const x=d.items.find(v=>v.id===Number(b.dataset.id));
+      if(!x)return;
+      $("editDramaId").value=x.id;
+      $("editDramaTitle").value=x.title||"";
+      editPoster=x.poster_url||"";
+      const pv=$("editPosterPreview");
+      if(editPoster){pv.src=posterSrc(editPoster);pv.classList.remove("hidden");$("editPosterNote").textContent="Current poster is kept unless you choose a new image."}
+      else{pv.classList.add("hidden");pv.removeAttribute("src");$("editPosterNote").textContent="No poster yet."}
+      $("editDramaPosterFile").value="";
+      $("editDramaPlatform").value=x.platform||"";
+      $("editDramaWatch").value=x.watch_link||"";
+      $("editDramaDetails").value=x.details||"";
+      $("editDramaStatus").value=x.drama_status||"Ongoing";
+      $("editDramaBox").classList.remove("hidden");
+      $("editDramaMsg").textContent="";
+      $("editDramaBox").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }catch(e){$("dramaManageRows").textContent=e.message}
+}
+$("dramaManageSearch").oninput=()=>{clearTimeout(manageTimer);manageTimer=setTimeout(loadDramaManager,250)};
+$("cancelDramaEdit").onclick=()=>$("editDramaBox").classList.add("hidden");
 
-$("dramaManageSearch").oninput=()=>{clearTimeout(manageTimer);manageTimer=setTimeout(loadDramaManager,250)};$("cancelDramaEdit").onclick=()=>$("editDramaBox").classList.add("hidden");
+$("saveDramaEdit").onclick=async()=>{
+  const btn=$("saveDramaEdit"),msg=$("editDramaMsg");
+  btn.disabled=true;
+  try{
+    const file=$("editDramaPosterFile").files[0];
+    if(file)msg.textContent="Uploading poster…";
+    const poster=file?await uploadPoster(file,false):editPoster;
+    await api("/api/admin/dramas",{method:"PATCH",body:JSON.stringify({id:Number($("editDramaId").value),title:$("editDramaTitle").value,poster_url:poster,platform:$("editDramaPlatform").value,watch_link:$("editDramaWatch").value,details:$("editDramaDetails").value,drama_status:$("editDramaStatus").value})});
+    msg.textContent="Changes saved.";
+    $("editDramaBox").classList.add("hidden");
+    await loadDramaManager();await loadDramas();
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
 
-$("saveDramaEdit").onclick=async()=>{try{await api("/api/admin/dramas",{method:"PATCH",body:JSON.stringify({id:Number($("editDramaId").value),title:$("editDramaTitle").value,poster_url:$("editDramaPoster").value,platform:$("editDramaPlatform").value,watch_link:$("editDramaWatch").value,details:$("editDramaDetails").value,drama_status:$("editDramaStatus").value})});$("editDramaMsg").textContent="Changes saved.";await loadDramaManager();await loadDramas()}catch(e){$("editDramaMsg").textContent=e.message}};
-
-(async()=>{if(!initData){$("login").textContent="Please open this page from the BLvers Library button in Telegram. Telegram login is required.";return}try{const d=await api("/api/me");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("hello").textContent=`Welcome, ${d.user.first_name}`;if(d.user.isAdmin)$("adminTab").classList.remove("hidden");await loadDramas()}catch(e){$("login").textContent=e.message}})();
+/* ---------- Start ---------- */
+(async()=>{
+  if(!initData){$("login").textContent="Please open this page from the BLvers Library button in Telegram. Telegram login is required.";return}
+  try{
+    const d=await api("/api/me");
+    $("login").classList.add("hidden");$("app").classList.remove("hidden");
+    $("hello").textContent=`Welcome, ${d.user.first_name}`;
+    if(d.user.isAdmin)$("adminTab").classList.remove("hidden");
+    await loadDramas();
+  }catch(e){$("login").textContent=e.message}
+})();
 </script></body></html>
