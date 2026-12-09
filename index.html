@@ -1,142 +1,61 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BLvers Library</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #111214;
-  color: #eee9df;
-  font-family: Arial, sans-serif;
-}
-header {
-  padding: 30px 22px 22px;
-  border-bottom: 1px solid #39352d;
-}
-.brand {
-  color: #d5b875;
-  font-size: 27px;
-  letter-spacing: 2px;
-  font-family: Georgia, serif;
-}
-.subtitle {
-  color: #918a7d;
-  font-size: 10px;
-  letter-spacing: 3px;
-  margin-top: 7px;
-}
-main { padding: 25px 20px 100px; }
-h2 {
-  font-family: Georgia, serif;
-  font-size: 25px;
-  font-weight: normal;
-  margin: 0 0 8px;
-}
-.description {
-  color: #99938a;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.search {
-  width: 100%;
-  margin: 23px 0;
-  padding: 14px;
-  border: 1px solid #494337;
-  border-radius: 9px;
-  background: #1b1c1f;
-  color: white;
-  font-size: 14px;
-}
-.section {
-  color: #d5b875;
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin: 25px 0 14px;
-}
-.empty {
-  border: 1px solid #39352d;
-  border-radius: 12px;
-  padding: 35px 20px;
-  text-align: center;
-  background: #191a1d;
-}
-.empty-icon {
-  font-size: 35px;
-  color: #b99b60;
-  margin-bottom: 15px;
-}
-.empty p {
-  color: #99938a;
-  font-size: 13px;
-  line-height: 1.6;
-}
-button {
-  background: #c5a76a;
-  color: #171513;
-  border: 0;
-  padding: 13px 20px;
-  border-radius: 7px;
-  font-weight: bold;
-  margin-top: 12px;
-}
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-around;
-  background: #191a1d;
-  border-top: 1px solid #39352d;
-  padding: 13px 5px;
-}
-nav span {
-  color: #c5a76a;
-  font-size: 11px;
-  text-align: center;
-}
-nav small {
-  display: block;
-  font-size: 19px;
-  margin-bottom: 5px;
-}
-</style>
-</head>
+:root{--bg:#111214;--panel:#1b1c1f;--gold:#c5a56a;--ivory:#f2eadb;--muted:#aaa39a;--line:#51442e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font:15px system-ui,-apple-system,sans-serif}header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--line)}h1{font:600 24px Georgia,serif;letter-spacing:2px;color:var(--gold);margin:0}header p{color:var(--muted);margin:7px 0 0;font-size:12px;letter-spacing:2px}.wrap{max-width:850px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tabs button,.btn{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;padding:10px 13px}.tabs button.active,.btn.primary{background:var(--gold);color:#171512}.panel{background:var(--panel);border:1px solid #37302a;border-radius:14px;padding:14px;margin:12px 0}.muted{color:var(--muted);font-size:13px}.gold{color:var(--gold)}input,textarea,select{width:100%;background:#101113;color:var(--ivory);border:1px solid #51442e;border-radius:9px;padding:12px;margin:6px 0 10px;font:inherit}textarea{min-height:75px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.drama{overflow:hidden;padding:0}.drama img{width:100%;height:190px;object-fit:cover;background:#292929}.drama .inside{padding:10px}.drama h3{font:16px Georgia;margin:0 0 6px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.btn{cursor:pointer}.btn:disabled{opacity:.5}.status{font-size:12px;color:var(--gold)}.request{border-left:2px solid var(--gold)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:9px;border-bottom:1px solid #39332a;font-size:13px;vertical-align:top}th{color:var(--gold)}.notice{padding:10px;border:1px solid var(--line);border-radius:9px;margin:10px 0;color:var(--gold)}a{color:var(--gold)}.small{font-size:12px}
+</style></head>
 <body>
-<header>
-  <div class="brand">BLvers Library</div>
-  <div class="subtitle">A WORLD OF STORIES</div>
-</header>
-
-<main>
-  <h2>The Library</h2>
-  <div class="description">
-    Explore your favourite dramas, discover new stories
-    and find something worth watching.
-  </div>
-
-  <input class="search" placeholder="Search dramas..." />
-
-  <div class="section">EXPLORE THE COLLECTION</div>
-
-  <div class="empty">
-    <div class="empty-icon">✦</div>
-    <h3>Something beautiful is coming</h3>
-    <p>
-      The drama collection will appear here,
-      with posters, titles and viewing links.
-    </p>
-  </div>
-</main>
-
-<nav>
-  <span><small>⌂</small>Library</span>
-  <span><small>＋</small>Request</span>
-  <span><small>♡</small>My Requests</span>
-</nav>
-</body>
-</html>
+<header><h1>BLVERS LIBRARY</h1><p>THE PRIVATE COLLECTION</p></header>
+<div class="wrap">
+<div id="login" class="panel">Open BLvers Library from its Telegram bot menu to sign in securely.</div>
+<div id="app" class="hidden">
+<div class="muted" id="hello"></div>
+<nav class="tabs"><button data-tab="library" class="active">Library</button><button data-tab="requests">My Requests</button><button data-tab="submit">Request a Drama</button><button data-tab="admin" id="adminTab" class="hidden">Admin</button></nav>
+<section id="library">
+<input id="search" placeholder="Search dramas..." autocomplete="off">
+<div id="dramas" class="grid"></div><div class="row"><button class="btn" id="prev">Previous</button><span class="muted" id="pageInfo"></span><button class="btn" id="next">Next</button></div>
+</section>
+<section id="requests" class="hidden"><h2 class="gold">My Requests</h2><div id="myRequests"></div><h3 class="gold">Status History</h3><div id="myHistory"></div></section>
+<section id="submit" class="hidden"><h2 class="gold">Submit a Request</h2>
+<label>Drama title *</label><input id="reqTitle" maxlength="200" placeholder="Drama title">
+<label>Poster image URL (optional)</label><input id="reqPoster" placeholder="https://…">
+<label>Platform</label><input id="reqPlatform" placeholder="Platform">
+<label>Drama link</label><input id="reqLink" placeholder="Link">
+<label>Additional details</label><textarea id="reqDetails" placeholder="Anything else we should know?"></textarea><button class="btn primary" id="sendRequest">Submit request</button><div id="submitMsg" class="muted"></div></section>
+<section id="admin" class="hidden"><h2 class="gold">Admin Dashboard</h2>
+<div class="row"><input id="adminSearch" placeholder="Search requests"><button class="btn" id="adminRefresh">Refresh</button></div>
+<div class="tablewrap"><table><thead><tr><th>Request</th><th>Member</th><th>Platform</th><th>Work status</th><th>Drama status</th><th>Assigned admin</th><th>Admin notes</th><th>Link</th><th>Save</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+<div class="row"><button class="btn" id="adminPrev">Previous</button><span id="adminPage" class="muted"></span><button class="btn" id="adminNext">Next</button></div>
+<hr style="border-color:#51442e;margin:22px 0"><h3 class="gold">Add a Drama</h3>
+<input id="newTitle" placeholder="Title"><input id="newPoster" placeholder="Poster image URL (optional)"><input id="newPlatform" placeholder="Platform"><input id="newWatch" placeholder="Watch link"><textarea id="newDetails" placeholder="Details"></textarea><select id="newDramaStatus"><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select><button class="btn primary" id="addDrama">Add drama</button><div id="adminMsg" class="muted"></div>
+<hr style="border-color:#51442e;margin:22px 0"><h3 class="gold">Edit Existing Dramas</h3>
+<input id="dramaManageSearch" placeholder="Find a drama to edit"><div id="dramaManageRows"></div>
+<div id="editDramaBox" class="panel hidden"><h3 class="gold">Edit Drama</h3><input id="editDramaId" type="hidden"><label>Title</label><input id="editDramaTitle"><label>Poster URL</label><input id="editDramaPoster" placeholder="https://…"><label>Platform</label><input id="editDramaPlatform"><label>Watch link</label><input id="editDramaWatch"><label>Details</label><textarea id="editDramaDetails"></textarea><label>Status</label><select id="editDramaStatus"><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select><div class="row"><button class="btn primary" id="saveDramaEdit">Save changes</button><button class="btn" id="cancelDramaEdit">Cancel</button></div><div id="editDramaMsg" class="muted"></div></div>
+</section>
+</div></div>
+<script>
+const API="https://blvers-library-api.reset0980.workers.dev";
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const initData=tg?.initData||""; let page=1,totalPages=1,adminPage=1,adminPages=1,admins=[];
+const $=id=>document.getElementById(id);
+async function api(path,opts={}){const h={"X-Telegram-Init-Data":initData,...(opts.headers||{})};if(opts.body && !(opts.body instanceof FormData))h["Content-Type"]="application/json";const r=await fetch(API+path,{...opts,headers:h});const d=await r.json().catch(()=>({error:"Unexpected server response"}));if(!r.ok)throw Object.assign(new Error(d.error||d.message||"Request failed"),{data:d,status:r.status});return d}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function tab(name){document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));$(name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));if(name==="requests")loadMine();if(name==="admin"){loadAdmin();loadDramaManager()}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));async function loadDramas(){const q=encodeURIComponent($("search").value.trim());const d=await api(`/api/dramas?q=${q}&page=${page}`);totalPages=d.pages;$("pageInfo").textContent=`Page ${d.page} of ${d.pages} · ${d.total} dramas`;$("prev").disabled=page<=1;$("next").disabled=page>=totalPages;$("dramas").innerHTML=d.items.map(x=>`<article class="panel drama">${x.poster_url?`<img src="${esc(x.poster_url.startsWith("/")?API+x.poster_url:x.poster_url)}">`:""}<div class="inside"><h3>${esc(x.title)}</h3><div class="muted">${esc(x.platform||"")}</div><div class="status">${esc(x.drama_status||"")}</div>${x.watch_link?`<p><a href="${esc(x.watch_link)}" target="_blank">Open watch link ↗</a></p>`:""}${x.details?`<p class="small">${esc(x.details)}</p>`:""}</div></article>`).join("")||"<p class=muted>No dramas found.</p>"}
+$("search").oninput=()=>{page=1;loadDramas().catch(showError)};$("prev").onclick=()=>{page=Math.max(1,page-1);loadDramas()};$("next").onclick=()=>{page=Math.min(totalPages,page+1);loadDramas()};
+function showError(e){alert(e.message||"Something went wrong")}
+async function loadMine(){try{const [r,h]=await Promise.all([api("/api/requests"),api("/api/requests/history")]);$("myRequests").innerHTML=r.items.map(x=>`<div class="panel request"><b>${esc(x.title)}</b><div class="status">${esc(x.work_status)} · ${esc(x.drama_status)}</div><div class="muted">${esc(x.request_id)} · ${esc(x.created_at)}</div>${x.link?`<a href="${esc(x.link)}" target="_blank">Drama link</a>`:""}</div>`).join("")||"<p class=muted>No requests yet.</p>";$("myHistory").innerHTML=h.items.map(x=>`<div class="muted panel">${esc(x.request_id)} · ${esc(x.old_status||"New")} → ${esc(x.new_status||"")} · ${esc(x.changed_by||"")} · ${esc(x.changed_at||"")}</div>`).join("")||"<p class=muted>No history yet.</p>"}catch(e){showError(e)}}
+$("sendRequest").onclick=async()=>{const msg=$("submitMsg");try{msg.textContent="Submitting…";const body={title:$("reqTitle").value,poster_url:$("reqPoster").value.trim(),platform:$("reqPlatform").value,link:$("reqLink").value,details:$("reqDetails").value};let d;try{d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}catch(e){if(e.status===409&&e.data?.duplicate){const found=[...(e.data.requests||[]).map(x=>x.title),...(e.data.dramas||[]).map(x=>x.title)].join(", ");if(!confirm(`Possible duplicate found: ${found}. Submit anyway?`)){msg.textContent="Submission cancelled.";return}body.confirm_duplicate=true;d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}else throw e}msg.textContent=`Submitted! Request ID: ${d.request_id}`;$("reqTitle").value="";$("reqPoster").value="";$("reqPlatform").value="";$("reqLink").value="";$("reqDetails").value=""}catch(e){msg.textContent=e.message}};
+const work=["Pending","Under Review","Work in Progress","Ongoing","Incomplete Series","Not Found Yet","Uploaded","Declined"], drama=["Ongoing","Complete","Cancelled"];async function loadAdmin(){try{const [d,a]=await Promise.all([api(`/api/admin/requests?q=${encodeURIComponent($("adminSearch").value)}&page=${adminPage}`),api("/api/admin/admins")]);admins=a.items;adminPages=d.pages;$("adminPage").textContent=`Page ${d.page} of ${d.pages} · ${d.total} requests`;$("adminRows").innerHTML=d.items.map(x=>`<tr data-id="${esc(x.request_id)}"><td><b>${esc(x.title)}</b><div class=small>${esc(x.request_id)}</div>${x.poster_url?`<a href="${esc(x.poster_url.startsWith("/")?API+x.poster_url:x.poster_url)}" target=_blank>Poster</a>`:""}</td><td>${esc(x.first_name)}<div class=small>@${esc(x.username)}</div></td><td>${esc(x.platform)}</td><td><select class=ws>${work.map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td><td><select class=ds>${drama.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td><td><select class=as><option value="">Unassigned</option>${admins.map(a=>`<option ${a.admin_name===x.assigned_admin?"selected":""}>${esc(a.admin_name)}</option>`).join("")}</select></td><td><textarea class=notes>${esc(x.admin_notes||"")}</textarea></td><td><input class=link value="${esc(x.link||"")}"></td><td><button class="btn save">Save</button><div class=small>${x.archived?"Archived":""}</div></td></tr>`).join("");document.querySelectorAll(".save").forEach(b=>b.onclick=async()=>{const tr=b.closest("tr");try{await api("/api/admin/requests",{method:"PATCH",body:JSON.stringify({request_id:tr.dataset.id,work_status:tr.querySelector(".ws").value,drama_status:tr.querySelector(".ds").value,assigned_admin:tr.querySelector(".as").value,admin_notes:tr.querySelector(".notes").value,link:tr.querySelector(".link").value})});b.textContent="Saved";setTimeout(()=>b.textContent="Save",1200)}catch(e){showError(e)}})}catch(e){$("adminRows").innerHTML=`<tr><td>${esc(e.message)}</td></tr>`}}
+$("adminRefresh").onclick=()=>{adminPage=1;loadAdmin()};$("adminSearch").onkeydown=e=>{if(e.key==="Enter"){adminPage=1;loadAdmin()}};$("adminPrev").onclick=()=>{adminPage=Math.max(1,adminPage-1);loadAdmin()};$("adminNext").onclick=()=>{adminPage=Math.min(adminPages,adminPage+1);loadAdmin()};
+$("addDrama").onclick=async()=>{try{const poster=$("newPoster").value.trim();await api("/api/admin/dramas",{method:"POST",body:JSON.stringify({title:$("newTitle").value,poster_url:poster,platform:$("newPlatform").value,watch_link:$("newWatch").value,details:$("newDetails").value,drama_status:$("newDramaStatus").value})});$("adminMsg").textContent="Drama added.";loadDramas()}catch(e){$("adminMsg").textContent=e.message}};
+let manageTimer=null;
+async function loadDramaManager(){try{const q=encodeURIComponent($("dramaManageSearch").value.trim());const d=await api(`/api/admin/dramas?q=${q}&page=1`);$("dramaManageRows").innerHTML=d.items.map(x=>`<div class="panel row"><span><b>${esc(x.title)}</b><div class="muted small">ID ${x.id}</div></span><button class="btn editDrama" data-id="${x.id}">Edit</button></div>`).join("")||"<p class=muted>No dramas found.</p>";document.querySelectorAll(".editDrama").forEach(b=>b.onclick=()=>{const x=d.items.find(v=>v.id===Number(b.dataset.id));if(!x)return;$("editDramaId").value=x.id;$("editDramaTitle").value=x.title||"";$("editDramaPoster").value=x.poster_url||"";$("editDramaPlatform").value=x.platform||"";$("editDramaWatch").value=x.watch_link||"";$("editDramaDetails").value=x.details||"";$("editDramaStatus").value=x.drama_status||"Ongoing";$("editDramaBox").classList.remove("hidden");$("editDramaMsg").textContent="";$("editDramaBox").scrollIntoView({behavior:"smooth",block:"start"})})}catch(e){$("dramaManageRows").textContent=e.message}}
+$("dramaManageSearch").oninput=()=>{clearTimeout(manageTimer);manageTimer=setTimeout(loadDramaManager,250)};$("cancelDramaEdit").onclick=()=>$("editDramaBox").classList.add("hidden");
+$("saveDramaEdit").onclick=async()=>{try{await api("/api/admin/dramas",{method:"PATCH",body:JSON.stringify({id:Number($("editDramaId").value),title:$("editDramaTitle").value,poster_url:$("editDramaPoster").value,platform:$("editDramaPlatform").value,watch_link:$("editDramaWatch").value,details:$("editDramaDetails").value,drama_status:$("editDramaStatus").value})});$("editDramaMsg").textContent="Changes saved.";await loadDramaManager();await loadDramas()}catch(e){$("editDramaMsg").textContent=e.message}};
+(async()=>{if(!initData){$("login").textContent="Please open this page from the BLvers Library button in Telegram. Telegram login is required.";return}try{const d=await api("/api/me");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("hello").textContent=`Welcome, ${d.user.first_name}`;if(d.user.isAdmin)$("adminTab").classList.remove("hidden");await loadDramas()}catch(e){$("login").textContent=e.message}})();
+</script></body></html>
