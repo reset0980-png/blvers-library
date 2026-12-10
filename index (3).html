@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BLvers Library</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#111214;--panel:#1b1c1f;--gold:#c5a56a;--ivory:#f2eadb;--muted:#aaa39a;--line:#51442e;--ok:#7fb685;--warn:#d9a441;--bad:#cf6b64;--info:#7da7d9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ivory);font:15px system-ui,-apple-system,sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--line)}
+h1{font:600 24px Georgia,serif;letter-spacing:2px;color:var(--gold);margin:0}
+header p{color:var(--muted);margin:7px 0 0;font-size:12px;letter-spacing:2px}
+.wrap{max-width:850px;margin:auto;padding:16px}
+h2,h3{margin:14px 0 8px}
+.panel{background:var(--panel);border:1px solid #37302a;border-radius:14px;padding:14px;margin:12px 0}
+.muted{color:var(--muted);font-size:13px}
+.gold{color:var(--gold)}
+.small{font-size:12px}
+a{color:var(--gold)}
+label{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+input,textarea,select{width:100%;background:#101113;color:var(--ivory);border:1px solid #51442e;border-radius:9px;padding:12px;margin:6px 0 10px;font:inherit}
+textarea{min-height:75px}
+input[type=file]{padding:9px;font-size:13px}
+input[type=file]::file-selector-button{background:var(--gold);color:#171512;border:0;border-radius:7px;padding:8px 12px;margin-right:10px;font:inherit;font-size:13px}
+.btn{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;padding:10px 13px;cursor:pointer;font:inherit}
+.btn.primary{background:var(--gold);color:#171512;border-color:var(--gold)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.pager{display:flex;gap:8px;align-items:center;margin:16px 0}
+.pager span{flex:2;text-align:center}
+.pager .btn{flex:1}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.err{color:var(--bad);font-size:13px;min-height:16px}
+
+/* Library controls */
+.tools{display:flex;gap:6px;align-items:center}
+.tools input{flex:1;min-width:0;margin:0}
+.vbtn{background:transparent;color:var(--muted);border:1px solid var(--line);width:42px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.vbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vbtn.on{background:var(--gold);color:#171512;border-color:var(--gold)}
+.chips{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.chip{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--gold);color:#171512;border-color:var(--gold)}
+
+/* Poster boxes, cards and rows */
+.pwrap{position:relative;aspect-ratio:2/3;background:#26272b;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pwrap::before{content:attr(data-ini);font:600 26px Georgia,serif;color:#5a4d34;letter-spacing:3px}
+.pwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.pwrap img.broken{display:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.card{display:block;color:inherit;text-decoration:none;background:var(--panel);border:1px solid #37302a;border-radius:14px;overflow:hidden}
+a.card:active,a.lrow:active{transform:scale(.98)}
+.card h3{font:600 14px/1.3 Georgia,serif;margin:0;padding:10px 10px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .plat{font-size:12px;color:var(--muted);padding:0 10px 10px;min-height:10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid #37302a;border-radius:12px;padding:8px;color:inherit;text-decoration:none}
+.lrow .pwrap{flex:0 0 54px;height:78px;aspect-ratio:auto;border-radius:8px}
+.lrow .pwrap::before{font-size:16px;letter-spacing:1px}
+.lrow .tx{min-width:0;flex:1}
+.lrow h3{font:600 14px/1.3 Georgia,serif;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lrow .plat{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{position:absolute;top:8px;left:8px;z-index:4;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:#444;color:#fff}
+.badge.in{position:static;display:inline-block;margin-top:5px}
+.badge[data-s="Complete"]{background:#7fb685;color:#10301a}
+.badge[data-s="Ongoing"]{background:#d9a441;color:#3a2a05}
+.badge[data-s="Cancelled"]{background:#cf6b64;color:#3a0f0c}
+
+/* Status pills */
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.pill[data-s="Under Review"]{color:var(--info);border-color:var(--info)}
+.pill[data-s="Work in Progress"],.pill[data-s="Ongoing"]{color:var(--warn);border-color:var(--warn)}
+.pill[data-s="Incomplete Series"],.pill[data-s="Not Found Yet"]{color:#e0884f;border-color:#e0884f}
+.pill[data-s="Uploaded"]{color:var(--ok);border-color:var(--ok)}
+.pill[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
+
+/* My requests */
+.req{border-left:2px solid var(--gold)}
+.rhead{display:flex;gap:12px;align-items:flex-start}
+.rhead .pwrap{flex:0 0 52px;height:76px;aspect-ratio:auto;border-radius:8px}
+.rhead .pwrap::before{font-size:15px;letter-spacing:1px}
+.rmain{min-width:0;flex:1}
+.rid{font:12px ui-monospace,monospace;color:var(--gold);letter-spacing:.5px}
+.rtitle{font:600 16px/1.3 Georgia,serif;margin:3px 0 6px}
+.rmeta{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
+.req details{margin-top:10px;border-top:1px solid #2e2920;padding-top:8px}
+.req summary{color:var(--gold);font-size:13px;cursor:pointer}
+.tl{font-size:12px;color:var(--muted);padding:5px 0 0 4px}
+
+/* Bottom bar, contact button, sheet */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#16171a;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.bottomnav button{position:relative;flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10.5px;padding:6px 0;letter-spacing:.3px;cursor:pointer}
+.bottomnav button.active{color:var(--gold)}
+.bottomnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nbadge{position:absolute;top:1px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px}
+.fab{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:19;background:var(--gold);color:#171512;border:0;border-radius:22px;padding:9px 14px;font:inherit;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer}
+.fab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--bad);border:2px solid var(--bg)}
+.overlay{position:fixed;inset:0;z-index:40}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.xbtn{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;padding:0 4px;cursor:pointer}
+.bub{max-width:88%;border-radius:12px;padding:8px 11px;margin:0 0 8px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.bub .bm{font-size:11px;color:var(--muted);margin-top:4px;white-space:normal}
+.bub.me{background:#2a2417;border:1px solid var(--line);margin-left:auto}
+.bub.adm{background:#1f2a22;border:1px solid #2f4a37;color:#cfe8d3}
+.thread{max-height:34vh;overflow:auto;margin-bottom:8px;display:flex;flex-direction:column}
+
+/* Admin */
+.subnav{display:flex;gap:8px;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}
+.subnav .chip{position:relative;white-space:nowrap}
+.subnav .nbadge{position:static;display:inline-block;margin-left:6px;vertical-align:1px}
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#15161a;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;min-width:1400px;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #2e2920;border-right:1px solid #24211b;font-size:13px;vertical-align:top;background:#15161a}
+th{position:sticky;top:0;z-index:2;background:#201d16;color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+tbody tr:nth-child(even) td{background:#181a1e}
+td:first-child,th:first-child{position:sticky;left:0;z-index:1;min-width:170px;max-width:170px;box-shadow:2px 0 0 #3a3220}
+th:first-child{z-index:3}
+td.rcode{font:12px ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+td select,td input,td textarea{margin:0;padding:8px;font-size:13px;min-width:130px}
+td textarea{min-width:210px;height:66px;min-height:66px}
+td input.link{min-width:190px}
+select.ws[data-s="Under Review"]{color:var(--info);border-color:var(--info)}
+select.ws[data-s="Work in Progress"],select.ws[data-s="Ongoing"]{color:var(--warn);border-color:var(--warn)}
+select.ws[data-s="Incomplete Series"],select.ws[data-s="Not Found Yet"]{color:#e0884f;border-color:#e0884f}
+select.ws[data-s="Uploaded"]{color:var(--ok);border-color:var(--ok)}
+select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:2px 8px;margin-top:6px}
+.manage-row{display:flex;gap:10px;align-items:center}
+.manage-row .t{flex:1;min-width:0}
+.manage-row .btn{flex:0 0 auto}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb{width:60px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin:4px 0}
+.msgrow{cursor:pointer}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+/* My lists: card icon, tags, sheet, Bookmarks page */
+.bm-btn{position:absolute;top:7px;right:7px;z-index:6;width:30px;height:30px;border-radius:50%;border:1px solid rgba(210,176,112,.45);background:rgba(15,16,19,.82);color:#f0dfb5;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.bm-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bm-btn.on{background:var(--gold);color:#171512;border-color:var(--gold)}
+.bm-btn.on svg{fill:currentColor}
+.bm-btn.inline{position:static;flex:0 0 34px;width:34px;height:34px}
+.rate-tag{position:absolute;left:7px;bottom:7px;z-index:5;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(15,16,19,.88);color:#f4cf72;border:1px solid rgba(210,176,112,.45)}
+.lrow .pwrap .badge{top:4px;left:4px;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;padding:2px 6px}
+.rate-in{font-size:12px;color:#f4cf72;margin-top:3px}
+.tags{font-size:12px;color:var(--muted);padding:0 10px 10px;letter-spacing:2px}
+.lrow .tags{padding:4px 0 0}
+.card.selcard,.lrow.selcard{cursor:pointer;position:relative}
+.sel{position:absolute;top:7px;left:7px;z-index:7;width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:rgba(15,16,19,.7)}
+.sel.on{background:var(--gold)}
+.sel.on::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #171512;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.card.selcard.picked,.lrow.selcard.picked{border-color:var(--gold)}
+.bmbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.bmbar .btn{flex:0 0 auto;padding:7px 16px}
+.editbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px;margin-top:14px;padding:10px;background:#16171a;border:1px solid var(--line);border-radius:12px}
+.editbar .btn{flex:1}
+.bmopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.bmopt{display:flex;align-items:center;gap:8px;justify-content:center;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:12px;padding:13px 8px;font:inherit;font-size:14px;cursor:pointer}
+.bmopt.on{background:var(--gold);color:#171512;border-color:var(--gold)}
+.stars{display:flex;gap:6px;margin:6px 0}
+.stars button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 0;font-size:20px;cursor:pointer}
+.stars button.on{color:#f4cf72;border-color:#f4cf72}
+.dist{display:grid;grid-template-columns:14px 1fr 26px;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:3px 0}
+.dist .bar{height:7px;border-radius:4px;background:#26272b;overflow:hidden}
+.dist .bar i{display:block;height:100%;background:#d9b261}
+
+
+/* Poster overlays: platform is always visible; status appears only when an admin has set it. */
+.platform-tag{position:absolute;right:7px;bottom:7px;z-index:5;max-width:calc(100% - 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600;letter-spacing:.2px;padding:3px 7px;border-radius:6px;background:rgba(15,16,19,.88);color:#f0dfb5;border:1px solid rgba(210,176,112,.45)}
+.pwrap .badge{top:7px;left:7px}
+.tablewrap td:first-child,.tablewrap th:first-child{width:58px!important;min-width:58px!important;max-width:58px!important}.serial{width:58px;min-width:58px;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums}
+.req .rhead .pwrap{position:relative}
+</style></head>
+<body>
+<header><h1>BLVERS LIBRARY</h1><p>THE PRIVATE COLLECTION</p></header>
+<div class="wrap">
+<div id="login" class="panel">Open BLvers Library from its Telegram bot menu to sign in securely.</div>
+<div id="app" class="hidden">
+<div class="muted" id="hello"></div>
+
+<section id="library">
+<div class="tools" style="margin-top:10px">
+<input id="search" placeholder="Search dramas..." autocomplete="off">
+<button id="vGrid" class="vbtn on" aria-label="Grid view" style="border-radius:10px 0 0 10px"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+<button id="vList" class="vbtn" aria-label="List view" style="border-radius:0 10px 10px 0;margin-left:-7px"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+</div>
+<div class="chips"><button id="sRecent" class="chip on">Recently added</button><button id="sAz" class="chip">A to Z</button></div>
+<div id="dramas" class="grid"></div>
+<div class="pager"><button class="btn" id="prev">Previous</button><span class="muted" id="pageInfo"></span><button class="btn" id="next">Next</button></div>
+</section>
+
+<section id="submit" class="hidden"><h2 class="gold">Submit a Request</h2>
+<label>Drama title *</label><input id="reqTitle" maxlength="200" placeholder="Drama title">
+<label>Poster image (optional)</label><input id="reqPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
+<label>Platform</label><input id="reqPlatform" placeholder="Platform">
+<label>Drama link</label><input id="reqLink" placeholder="Link">
+<label>Additional details</label><textarea id="reqDetails" placeholder="Anything else we should know?"></textarea>
+<button class="btn primary" id="sendRequest">Submit request</button><div id="submitMsg" class="muted"></div></section>
+
+<section id="requests" class="hidden"><h2 class="gold">My Requests</h2><div id="myRequests"></div></section>
+
+<section id="bookmarks" class="hidden"><h2 class="gold">Bookmarks</h2>
+<div class="tools">
+<input id="bmSearch" placeholder="Search bookmarks..." autocomplete="off">
+<button id="bmGrid" class="vbtn on" aria-label="Grid view" style="border-radius:10px 0 0 10px"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+<button id="bmList" class="vbtn" aria-label="List view" style="border-radius:0 10px 10px 0;margin-left:-7px"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+</div>
+<div class="subnav" id="bmChips" style="margin-top:12px">
+<button class="chip on" data-bl="all">All bookmarks</button>
+<button class="chip" data-bl="fav">Favourites</button>
+<button class="chip" data-bl="want">Want to watch</button>
+<button class="chip" data-bl="seen">Watched</button>
+</div>
+<div class="bmbar"><span class="muted" id="bmInfo"></span><button class="btn" id="bmEdit">Edit</button></div>
+<div id="bmItems" class="grid"></div>
+<div class="pager"><button class="btn" id="bmPrev">Previous</button><span class="muted" id="bmPageInfo"></span><button class="btn" id="bmNext">Next</button></div>
+<div id="bmEditBar" class="editbar hidden"><button class="btn danger" id="bmRemove" disabled>Remove selected</button><button class="btn" id="bmDone">Done</button></div>
+</section>
+
+<section id="admin" class="hidden"><h2 class="gold">Admin Dashboard</h2>
+<div class="subnav" id="subnav">
+<button class="chip on" data-sub="requests">Requests</button>
+<button class="chip" data-sub="dramas">Dramas</button>
+<button class="chip" data-sub="messages">Messages<span id="subMsgBadge" class="nbadge hidden"></span></button>
+<button class="chip" data-sub="admins">Admins</button>
+</div>
+
+<div id="adm-requests" class="sub">
+<div class="row"><input id="adminSearch" placeholder="Search requests"><button class="btn" id="adminRefresh">Refresh</button></div>
+<div class="chips"><button id="admActive" class="chip on">Active</button><button id="admHistory" class="chip">History</button></div>
+<div class="tablewrap"><table><thead><tr><th>S.No.</th><th>Title</th><th>Request ID</th><th>Member</th><th>Platform</th><th>Work status</th><th>Drama status</th><th>Assigned admin</th><th>Admin notes</th><th>Link</th><th>Save</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+<div class="pager"><button class="btn" id="adminPrev">Previous</button><span id="adminPage" class="muted"></span><button class="btn" id="adminNext">Next</button></div>
+</div>
+
+<div id="adm-dramas" class="sub hidden">
+<h3 class="gold">Add a Drama</h3>
+<input id="newTitle" placeholder="Title">
+<label>Poster image (optional)</label><input id="newPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
+<input id="newPlatform" placeholder="Platform"><input id="newWatch" placeholder="Watch link"><textarea id="newDetails" placeholder="Details"></textarea>
+<label>Status label on the poster</label>
+<select id="newDramaStatus"><option value="none">No status label</option><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select>
+<button class="btn primary" id="addDrama">Add drama</button><div id="adminMsg" class="muted"></div>
+<hr><h3 class="gold">Edit Existing Dramas</h3>
+<input id="dramaManageSearch" placeholder="Find a drama to edit"><div id="dramaManageRows"></div>
+<div id="editDramaBox" class="panel hidden"><h3 class="gold">Edit Drama</h3><input id="editDramaId" type="hidden"><label>Title</label><input id="editDramaTitle">
+<label>Poster</label><img id="editPosterPreview" class="thumb hidden" alt=""><div class="muted small" id="editPosterNote"></div>
+<input id="editDramaPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
+<label>Platform</label><input id="editDramaPlatform"><label>Watch link</label><input id="editDramaWatch"><label>Details</label><textarea id="editDramaDetails"></textarea>
+<label>Status label on the poster</label><select id="editDramaStatus"><option value="none">No status label</option><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select>
+<div class="row"><button class="btn primary" id="saveDramaEdit">Save changes</button><button class="btn" id="cancelDramaEdit">Cancel</button></div>
+<button class="btn danger" id="deleteDrama" style="width:100%;margin-top:10px">Delete this drama</button><div id="editDramaMsg" class="muted"></div></div>
+</div>
+
+<div id="adm-messages" class="sub hidden">
+<div id="inbox"></div>
+<div id="threadView" class="hidden">
+<button class="btn" id="threadBack">‹ All messages</button>
+<h3 class="gold" id="threadWho"></h3>
+<div id="adminThread" class="thread" style="max-height:none"></div>
+<textarea id="replyBody" placeholder="Write a reply"></textarea>
+<div class="err" id="replyErr"></div>
+<button class="btn primary" id="sendReply">Send reply</button>
+<div class="muted" id="replyNote" style="margin-top:8px"></div>
+</div>
+</div>
+
+<div id="adm-admins" class="sub hidden">
+<div id="adminList"></div>
+<hr><h3 class="gold">Add an admin</h3>
+<input id="newAdminId" inputmode="numeric" placeholder="Telegram ID (numbers only)">
+<input id="newAdminName" placeholder="Name">
+<button class="btn primary" id="addAdmin">Add admin</button><div class="muted" id="addAdminMsg"></div>
+<p class="muted small">Tip: a member's Telegram ID is shown under their name in the Requests table.</p>
+</div>
+</section>
+
+<nav class="bottomnav" id="nav">
+<button data-tab="library" class="active"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>Library</button>
+<button data-tab="submit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Request</button>
+<button data-tab="requests"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My Requests</button>
+<button data-tab="bookmarks"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Bookmarks</button>
+<button data-tab="admin" id="adminTab" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg>Admin<span id="admBadge" class="nbadge hidden"></span></button>
+</nav>
+
+<button class="fab" id="fab"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Contact admin<span id="fabDot" class="dot hidden"></span></button>
+
+<div id="bmSheet" class="overlay hidden">
+<div class="backdrop" id="bmBack"></div>
+<div class="sheet">
+<div class="top"><div id="bmTitle" style="font:600 16px/1.3 Georgia,serif;color:var(--gold);min-width:0;padding-right:8px"></div><button class="xbtn" id="bmClose" aria-label="Close">×</button></div>
+<div class="bmopts">
+<button class="bmopt" data-k="saved">🔖 Bookmark</button>
+<button class="bmopt" data-k="fav">♥ Favourite</button>
+<button class="bmopt" data-k="want">⏳ Want to watch</button>
+<button class="bmopt" data-k="seen">✅ Watched</button>
+</div>
+<div id="bmRate" class="hidden"><div class="muted">Your rating <span id="bmRateLabel"></span></div><div class="stars" id="bmStars"></div><button class="btn" id="bmClearRate" style="width:100%">Clear my rating</button></div>
+<div id="bmStats" style="margin-top:12px"></div>
+<div class="err" id="bmErr"></div>
+</div>
+</div>
+
+<div id="sheetWrap" class="overlay hidden">
+<div class="backdrop" id="sheetBack"></div>
+<div class="sheet">
+<div class="top"><div style="font:600 17px Georgia,serif;color:var(--gold)">Contact admin</div><button class="xbtn" id="closeSheet" aria-label="Close">×</button></div>
+<div id="thread" class="thread"></div>
+<div class="chips" style="margin-top:4px"><button class="chip cat on" data-cat="Problem">Problem</button><button class="chip cat" data-cat="Feedback">Feedback</button><button class="chip cat" data-cat="Question">Question</button></div>
+<textarea id="msgBody" placeholder="Tell us what happened" maxlength="2000"></textarea>
+<div class="err" id="msgErr"></div>
+<button class="btn primary" id="sendMsg" style="width:100%">Send message</button>
+<div class="muted" id="msgNote" style="margin-top:8px"></div>
+</div>
+</div>
+</div></div>
+<script>
+const API="https://blvers-library-api.reset0980.workers.dev";
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const initData=tg?.initData||"";
+let page=1,totalPages=1,sort="recent",view="grid",adminPage=1,adminPages=1,admins=[],adminArchive=false,editPoster="",admSub="requests",curUid="",msgCat="Problem",isAdminUser=false;
+const $=id=>document.getElementById(id);
+const MAX_IMG=5*1024*1024;
+const WORK=["Pending","Under Review","Work in Progress","Ongoing","Incomplete Series","Not Found Yet","Uploaded","Declined"], DRAMA=["Ongoing","Complete","Cancelled"];
+
+function getPref(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+function setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+async function api(path,opts={}){
+  const h={"X-Telegram-Init-Data":initData,...(opts.headers||{})};
+  if(opts.body && !(opts.body instanceof FormData))h["Content-Type"]="application/json";
+  const r=await fetch(API+path,{...opts,headers:h});
+  const d=await r.json().catch(()=>({error:"Unexpected server response"}));
+  if(!r.ok)throw Object.assign(new Error(d.error||d.message||"Request failed"),{data:d,status:r.status});
+  return d;
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""}
+function posterSrc(u){return u.startsWith("/")?API+u:u}
+function showError(e){alert(e.message||"Something went wrong")}
+function fmt(s){
+  if(!s)return "";
+  const t=String(s),d=new Date(/[zZ]|[+-]\d\d:\d\d$/.test(t)?t:t.replace(" ","T")+"Z");
+  return isNaN(d)?t:d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+}
+function initials(t){
+  const w=String(t||"").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(Boolean);
+  return (w.map(x=>x[0]).join("").slice(0,2)||"BL").toUpperCase();
+}
+function posterBox(url,title,extra){
+  const img=url?`<img loading="lazy" alt="" src="${esc(posterSrc(url))}" onerror="this.classList.add('broken')">`:"";
+  return `<div class="pwrap" data-ini="${esc(initials(title))}">${img}${extra||""}</div>`;
+}
+function setBadge(el,n){el.textContent=n>99?"99+":String(n);el.classList.toggle("hidden",!(n>0))}
+
+async function uploadPoster(file,forRequest){
+  if(!file)return "";
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+  if(file.size>MAX_IMG)throw new Error("Image must be under 5 MB.");
+  const fd=new FormData();fd.append("file",file);
+  const d=await api("/api/upload",{method:"POST",body:fd,headers:forRequest?{"X-Upload-For":"request"}:{}});
+  return d.poster_url||"";
+}
+
+/* ---------- Tabs ---------- */
+function tab(name){
+  document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));
+  $(name).classList.remove("hidden");
+  document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  $("fab").classList.toggle("hidden",name==="admin");
+  window.scrollTo(0,0);
+  if(name==="requests")loadMine();
+  if(name==="bookmarks"){if(bmEdit){bmEdit=false;bmSel.clear();$("bmEdit").textContent="Edit";$("bmEditBar").classList.add("hidden")}loadBookmarks()}
+  if(name==="admin")admShow(admSub);
+  if(name==="library"){checkUnread();if(bmDirty){bmDirty=false;loadDramas().catch(()=>{})}}
+}
+document.querySelectorAll(".bottomnav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+/* ---------- Library ---------- */
+const BM_SVG='<svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
+const itemMap=new Map();
+const RATE_LABELS={1:"Not for me",2:"It was okay",3:"Good",4:"Great",5:"Loved it"};
+function flagsOf(x){const m=x.mine;return m&&(m.saved||m.fav||m.want||m.seen)}
+function tagIcons(m){return m?[m.saved?"🔖":"",m.fav?"♥":"",m.want?"⏳":"",m.seen?"✅":""].join(" ").replace(/\s+/g," ").trim():""}
+function cardHtml(x,grid,opt){
+  opt=opt||{};
+  const link=safeUrl(x.watch_link);
+  const badge=Number(x.status_set)===1?`<span class="badge" data-s="${esc(x.drama_status)}">${esc(x.drama_status)}</span>`:"";
+  const plat=x.platform?`<div class="plat">${esc(x.platform)}</div>`:`<div class="plat"></div>`;
+  const star=opt.myRating?`<span class="rate-tag">★ ${esc(opt.myRating)}</span>`:(x.rating_avg?`<span class="rate-tag">★ ${esc(x.rating_avg)}</span>`:"");
+  const bmBtn=link&&!opt.edit?`<button class="bm-btn${flagsOf(x)?" on":""}${grid?"":" inline"}" data-link="${esc(link)}" aria-label="My lists">${BM_SVG}</button>`:"";
+  const sel=opt.edit?`<span class="sel${opt.picked?" on":""}"></span>`:"";
+  const tags=opt.tags?`<div class="tags">${esc(opt.tags)}</div>`:"";
+  const cls=(grid?"card":"lrow")+(opt.edit?" selcard"+(opt.picked?" picked":""):"");
+  const open=(link&&!opt.edit)?`<a class="${cls}" href="${esc(link)}" target="_blank" rel="noopener">`:`<div class="${cls}" data-link="${esc(link||x.watch_link||"")}">`;
+  const close=(link&&!opt.edit)?"</a>":"</div>";
+  const labels=`${x.platform?`<span class="platform-tag">${esc(x.platform)}</span>`:""}${badge}${grid?star:""}${grid?bmBtn:""}${sel}`;
+  if(grid)return `${open}${posterBox(x.poster_url,x.title,labels)}<h3>${esc(x.title)}</h3>${plat}${tags}${close}`;
+  const rt=opt.myRating?`<div class="rate-in">★ ${esc(opt.myRating)}</div>`:(x.rating_avg?`<div class="rate-in">★ ${esc(x.rating_avg)}</div>`:"");
+  return `${open}${posterBox(x.poster_url,x.title,sel+badge)}<div class="tx"><h3>${esc(x.title)}</h3>${x.platform?`<div class="plat">${esc(x.platform)}</div>`:""}${rt}${tags}</div>${bmBtn}${close}`;
+}
+async function loadDramas(){
+  const q=encodeURIComponent($("search").value.trim());
+  const d=await api(`/api/dramas?q=${q}&page=${page}&sort=${sort}`);
+  totalPages=d.pages;
+  $("pageInfo").textContent=`Page ${d.page} of ${d.pages} · ${d.total} dramas`;
+  $("prev").disabled=page<=1;$("next").disabled=page>=totalPages;
+  const grid=view==="grid";
+  d.items.forEach(x=>{if(x.watch_link)itemMap.set(safeUrl(x.watch_link),x)});
+  $("dramas").className=grid?"grid":"list";
+  $("dramas").innerHTML=d.items.map(x=>cardHtml(x,grid)).join("")||"<p class=muted>No dramas found.</p>";
+}
+function syncControls(){
+  $("vGrid").classList.toggle("on",view==="grid");$("vList").classList.toggle("on",view==="list");
+  $("bmGrid").classList.toggle("on",view==="grid");$("bmList").classList.toggle("on",view==="list");
+  $("sRecent").classList.toggle("on",sort==="recent");$("sAz").classList.toggle("on",sort==="az");
+}
+let searchTimer=null;
+$("search").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;loadDramas().catch(showError)},250)};
+$("prev").onclick=()=>{page=Math.max(1,page-1);window.scrollTo(0,0);loadDramas().catch(showError)};
+$("next").onclick=()=>{page=Math.min(totalPages,page+1);window.scrollTo(0,0);loadDramas().catch(showError)};
+$("vGrid").onclick=()=>{view="grid";setPref("blv_view",view);syncControls();loadDramas().catch(showError)};
+$("vList").onclick=()=>{view="list";setPref("blv_view",view);syncControls();loadDramas().catch(showError)};
+$("sRecent").onclick=()=>{sort="recent";page=1;syncControls();loadDramas().catch(showError)};
+$("sAz").onclick=()=>{sort="az";page=1;syncControls();loadDramas().catch(showError)};
+function cardClick(e){
+  const b=e.target.closest(".bm-btn");
+  if(b){e.preventDefault();e.stopPropagation();openBm(b.dataset.link);return}
+  const a=e.target.closest("a.card,a.lrow");
+  if(!a||!tg)return;
+  const h=a.getAttribute("href");
+  if(/^https?:\/\/t\.me\//i.test(h)&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(h)}
+}
+$("dramas").addEventListener("click",cardClick);
+$("bmItems").addEventListener("click",e=>{
+  const sc=e.target.closest(".selcard");
+  if(sc&&!e.target.closest(".bm-btn")){bmTogglePick(sc);return}
+  cardClick(e);
+});
+
+/* ---------- My lists: card sheet ---------- */
+let bmCur="",bmDirty=false;
+const BM_ON={saved:"save",fav:"fav",want:"want",seen:"seen"},BM_OFF={saved:"unsave",fav:"unfav",want:"unwant",seen:"unseen"};
+function bmState(link){const it=itemMap.get(link);return (it&&it.mine)||{saved:0,fav:0,want:0,seen:0,rating:null}}
+function renderBm(){
+  const st=bmState(bmCur),it=itemMap.get(bmCur)||{};
+  $("bmTitle").textContent=it.title||"";
+  document.querySelectorAll(".bmopt").forEach(b=>b.classList.toggle("on",!!st[b.dataset.k]));
+  $("bmRate").classList.toggle("hidden",!st.seen);
+  $("bmRateLabel").textContent=st.rating?"· "+RATE_LABELS[st.rating]:"";
+  $("bmStars").innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${st.rating&&n<=st.rating?"on":""}" aria-label="${n} star${n>1?"s":""}: ${RATE_LABELS[n]}">★</button>`).join("");
+  $("bmStars").querySelectorAll("button").forEach(b=>b.onclick=()=>bmAct("rate",Number(b.dataset.n)));
+  $("bmClearRate").classList.toggle("hidden",!st.rating);
+}
+function applyState(link,state){
+  const it=itemMap.get(link);if(!it)return;
+  it.mine=state;bmDirty=true;
+  document.querySelectorAll(".bm-btn").forEach(b=>{if(b.dataset.link===link)b.classList.toggle("on",!!flagsOf(it))});
+}
+async function bmAct(action,rating){
+  $("bmErr").textContent="";
+  const it=itemMap.get(bmCur)||{};
+  try{
+    const d=await api("/api/bookmarks",{method:"POST",body:JSON.stringify({link:bmCur,action,rating,title:it.title||""})});
+    applyState(bmCur,d.state);renderBm();loadStats();
+  }catch(e){$("bmErr").textContent=e.message}
+}
+async function loadStats(){
+  const link=bmCur;
+  try{
+    const d=await api("/api/ratings?link="+encodeURIComponent(link));
+    if(link!==bmCur)return;
+    if(d.show){
+      const max=Math.max(1,...[1,2,3,4,5].map(n=>d.dist[n]||0));
+      $("bmStats").innerHTML=`<div><span class="gold">★ ${esc(d.avg)}</span> <span class="muted">· ${d.count} ratings</span></div>`+[5,4,3,2,1].map(n=>`<div class="dist"><span>${n}</span><span class="bar"><i style="width:${Math.round(((d.dist[n]||0)/max)*100)}%"></i></span><span>${d.dist[n]||0}</span></div>`).join("");
+    }else $("bmStats").innerHTML=d.count?`<div class="muted small">Ratings appear once 3 members have rated.</div>`:"";
+  }catch(e){$("bmStats").textContent=""}
+}
+function openBm(link){
+  if(!itemMap.get(link))return;
+  bmCur=link;$("bmErr").textContent="";$("bmStats").textContent="";
+  renderBm();$("bmSheet").classList.remove("hidden");loadStats();
+}
+function closeBm(){
+  $("bmSheet").classList.add("hidden");
+  if(bmDirty&&!$("bookmarks").classList.contains("hidden")){bmDirty=false;loadBookmarks()}
+}
+document.querySelectorAll(".bmopt").forEach(b=>b.onclick=()=>{const k=b.dataset.k;bmAct(bmState(bmCur)[k]?BM_OFF[k]:BM_ON[k])});
+$("bmClearRate").onclick=()=>bmAct("unrate");
+$("bmClose").onclick=closeBm;$("bmBack").onclick=closeBm;
+
+/* ---------- Bookmarks page ---------- */
+let bmList="all",bmPage=1,bmPages=1,bmEdit=false,bmSel=new Set();
+const BM_NAMES={all:"all your lists",fav:"Favourites",want:"Want to watch",seen:"Watched"};
+const BM_CHIPS={all:"All bookmarks",fav:"Favourites",want:"Want to watch",seen:"Watched"};
+function bmToCard(x){
+  return {watch_link:x.link,title:x.title,poster_url:x.poster_url,platform:x.platform,status_set:x.status_set,drama_status:x.drama_status,
+    mine:{saved:x.saved,fav:x.fav,want:x.want,seen:x.seen,rating:x.rating}};
+}
+function updateEditBar(){
+  const n=bmSel.size,b=$("bmRemove");
+  b.disabled=n===0;
+  b.textContent=n===0?"Select dramas to remove":`Remove ${n} from ${bmList==="all"?"all my lists":BM_NAMES[bmList]}`;
+}
+function bmTogglePick(el){
+  const link=el.dataset.link;if(!link)return;
+  if(bmSel.has(link)){bmSel.delete(link);el.classList.remove("picked")}else{bmSel.add(link);el.classList.add("picked")}
+  const mark=el.querySelector(".sel");if(mark)mark.classList.toggle("on",bmSel.has(link));
+  updateEditBar();
+}
+async function loadBookmarks(){
+  try{
+    const q=encodeURIComponent($("bmSearch").value.trim());
+    const d=await api(`/api/bookmarks?list=${bmList}&q=${q}&page=${bmPage}`);
+    bmPages=d.pages;bmPage=d.page;
+    document.querySelectorAll("#bmChips .chip").forEach(c=>{
+      const k=c.dataset.bl;c.classList.toggle("on",k===bmList);
+      c.textContent=`${BM_CHIPS[k]} · ${d.counts[k]??0}`;
+    });
+    $("bmInfo").textContent=`${d.total} ${d.total===1?"drama":"dramas"}`;
+    $("bmPageInfo").textContent=`Page ${d.page} of ${d.pages}`;
+    $("bmPrev").disabled=bmPage<=1;$("bmNext").disabled=bmPage>=bmPages;
+    $("bmEdit").classList.toggle("hidden",d.total===0&&!bmEdit);
+    const grid=view==="grid";
+    $("bmItems").className=grid?"grid":"list";
+    $("bmItems").innerHTML=d.items.map(x=>{
+      const c=bmToCard(x);itemMap.set(x.link,c);
+      return cardHtml(c,grid,{edit:bmEdit,picked:bmSel.has(x.link),myRating:x.rating,tags:bmList==="all"?tagIcons(c.mine):""});
+    }).join("")||`<p class="muted">${$("bmSearch").value.trim()?"No bookmarks match your search.":"Nothing here yet. Tap the bookmark icon on any drama in the Library, or reply to a post in the group with /fav, /want or /seen."}</p>`;
+    updateEditBar();
+  }catch(e){$("bmItems").innerHTML=`<p class="muted">${esc(e.message)}</p>`}
+}
+document.querySelectorAll("#bmChips .chip").forEach(c=>c.onclick=()=>{bmList=c.dataset.bl;bmPage=1;bmSel.clear();loadBookmarks()});
+let bmTimer=null;
+$("bmSearch").oninput=()=>{clearTimeout(bmTimer);bmTimer=setTimeout(()=>{bmPage=1;loadBookmarks()},250)};
+$("bmPrev").onclick=()=>{bmPage=Math.max(1,bmPage-1);window.scrollTo(0,0);loadBookmarks()};
+$("bmNext").onclick=()=>{bmPage=Math.min(bmPages,bmPage+1);window.scrollTo(0,0);loadBookmarks()};
+$("bmGrid").onclick=()=>{view="grid";setPref("blv_view",view);syncControls();loadBookmarks()};
+$("bmList").onclick=()=>{view="list";setPref("blv_view",view);syncControls();loadBookmarks()};
+function setBmEdit(on){
+  bmEdit=on;bmSel.clear();
+  $("bmEdit").textContent=on?"Cancel":"Edit";
+  $("bmEditBar").classList.toggle("hidden",!on);
+  loadBookmarks();
+}
+$("bmEdit").onclick=()=>setBmEdit(!bmEdit);
+$("bmDone").onclick=()=>setBmEdit(false);
+$("bmRemove").onclick=async()=>{
+  const links=[...bmSel];if(!links.length)return;
+  const all=bmList==="all";
+  if(all&&!confirm(`Remove ${links.length} ${links.length===1?"drama":"dramas"} from all your lists?`))return;
+  const btn=$("bmRemove");btn.disabled=true;
+  try{
+    await api("/api/bookmarks/remove",{method:"POST",body:JSON.stringify({list:bmList,links})});
+    links.forEach(l=>{const it=itemMap.get(l);if(it)it.mine=null});
+    bmSel.clear();bmDirty=true;await loadBookmarks();
+  }catch(e){showError(e);btn.disabled=false}
+};
+
+/* ---------- My Requests ---------- */
+async function loadMine(){
+  try{
+    const [r,h]=await Promise.all([api("/api/requests"),api("/api/requests/history")]);
+    const byId={};h.items.forEach(x=>{(byId[x.request_id]=byId[x.request_id]||[]).push(x)});
+    const card=x=>{
+      const link=safeUrl(x.link),hist=byId[x.request_id]||[];
+      const meta=[x.platform?`Platform: ${esc(x.platform)}`:"",`Submitted ${esc(fmt(x.created_at))}`,x.updated_at&&x.updated_at!==x.created_at?`Updated ${esc(fmt(x.updated_at))}`:""].filter(Boolean).join("<br>");
+      return `<div class="panel req"><div class="rhead">${posterBox(x.poster_url,x.title)}<div class="rmain"><div class="rid">${esc(x.request_id)}</div><div class="rtitle">${esc(x.title)}</div><div>Status <span class="pill" data-s="${esc(x.work_status)}">${esc(x.work_status)}</span></div></div></div>`
+        +`<div class="rmeta">${meta}${link?`<br><a href="${esc(link)}" target="_blank" rel="noopener">Drama link</a>`:""}</div>`
+        +(hist.length?`<details><summary>Status history</summary>${hist.map(i=>`<div class="tl">${esc(i.old_status||"New")} → ${esc(i.new_status||"")} · ${esc(fmt(i.changed_at))}</div>`).join("")}</details>`:"")
+        +`</div>`;
+    };
+    const active=r.items.filter(x=>!x.archived),done=r.items.filter(x=>x.archived);
+    let html="";
+    if(active.length)html+=`<h3 class="gold">Active</h3>`+active.map(card).join("");
+    if(done.length)html+=`<h3 class="gold">Completed</h3>`+done.map(card).join("");
+    $("myRequests").innerHTML=html||"<p class=muted>No requests yet. Tap Request to suggest a drama.</p>";
+  }catch(e){showError(e)}
+}
+
+/* ---------- Submit request ---------- */
+$("sendRequest").onclick=async()=>{
+  const msg=$("submitMsg"),btn=$("sendRequest");
+  btn.disabled=true;
+  try{
+    msg.textContent="Submitting…";
+    const file=$("reqPosterFile").files[0];
+    let poster="";
+    if(file){msg.textContent="Uploading poster…";poster=await uploadPoster(file,true);msg.textContent="Submitting…"}
+    const body={title:$("reqTitle").value,poster_url:poster,platform:$("reqPlatform").value,link:$("reqLink").value,details:$("reqDetails").value};
+    let d;
+    try{d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}
+    catch(e){
+      if(e.status===409&&e.data?.duplicate){
+        const found=[...(e.data.requests||[]).map(x=>x.title),...(e.data.dramas||[]).map(x=>x.title)].join(", ");
+        if(!confirm(`Possible duplicate found: ${found}. Submit anyway?`)){msg.textContent="Submission cancelled.";return}
+        body.confirm_duplicate=true;
+        d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)});
+      }else throw e;
+    }
+    msg.textContent=`Submitted! Request ID: ${d.request_id}`;
+    $("reqTitle").value="";$("reqPosterFile").value="";$("reqPlatform").value="";$("reqLink").value="";$("reqDetails").value="";
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
+
+/* ---------- Contact admin (member) ---------- */
+function setDot(n){$("fabDot").classList.toggle("hidden",!(n>0))}
+async function checkUnread(){try{const d=await api("/api/messages");setDot(d.unread)}catch(e){}}
+function renderThread(items){
+  const t=$("thread");
+  t.innerHTML=items.map(m=>`<div class="bub ${m.sender==="admin"?"adm":"me"}">${esc(m.body)}<div class="bm">${m.sender==="admin"?"Admin"+(m.admin_name?" · "+esc(m.admin_name):""):esc(m.category||"")} · ${esc(fmt(m.created_at))}</div></div>`).join("")||"<p class=muted>No messages yet. Tell us about a problem, share feedback or ask a question.</p>";
+  t.scrollTop=t.scrollHeight;
+}
+async function openSheet(){
+  $("sheetWrap").classList.remove("hidden");
+  $("msgErr").textContent="";$("msgNote").textContent="";
+  try{const d=await api("/api/messages");renderThread(d.items);if(d.unread>0){await api("/api/messages",{method:"PATCH"});setDot(0)}}catch(e){$("thread").textContent=e.message}
+}
+$("fab").onclick=openSheet;
+$("closeSheet").onclick=()=>$("sheetWrap").classList.add("hidden");
+$("sheetBack").onclick=()=>$("sheetWrap").classList.add("hidden");
+document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{msgCat=b.dataset.cat;document.querySelectorAll(".cat").forEach(c=>c.classList.toggle("on",c===b))});
+$("msgBody").oninput=()=>{$("msgErr").textContent=""};
+$("sendMsg").onclick=async()=>{
+  const body=$("msgBody").value.trim();
+  if(!body){$("msgErr").textContent="Write your message first";return}
+  const btn=$("sendMsg");btn.disabled=true;
+  try{
+    await api("/api/messages",{method:"POST",body:JSON.stringify({category:msgCat,body})});
+    $("msgBody").value="";$("msgNote").textContent="Sent. Admins will reply here and in your Zero chat.";
+    const d=await api("/api/messages");renderThread(d.items);
+  }catch(e){$("msgErr").textContent=e.message}
+  finally{btn.disabled=false}
+};
+
+/* ---------- Admin: sub navigation ---------- */
+function admShow(name){
+  admSub=name;
+  document.querySelectorAll(".sub").forEach(x=>x.classList.add("hidden"));
+  $("adm-"+name).classList.remove("hidden");
+  document.querySelectorAll("#subnav .chip").forEach(b=>b.classList.toggle("on",b.dataset.sub===name));
+  if(name==="requests")loadAdmin();
+  if(name==="dramas")loadDramaManager();
+  if(name==="messages")loadInbox();
+  if(name==="admins")loadAdminsList();
+  if(name!=="messages")checkAdminUnread();
+}
+document.querySelectorAll("#subnav .chip").forEach(b=>b.onclick=()=>admShow(b.dataset.sub));
+function setAdminBadges(n){setBadge($("admBadge"),n);setBadge($("subMsgBadge"),n)}
+async function checkAdminUnread(){try{const d=await api("/api/admin/messages");setAdminBadges(d.unread_total||0)}catch(e){}}
+
+/* ---------- Admin: requests table ---------- */
+async function loadAdmin(){
+  try{
+    const arch=adminArchive?"&archive=history":"";
+    const [d,a]=await Promise.all([api(`/api/admin/requests?q=${encodeURIComponent($("adminSearch").value)}&page=${adminPage}${arch}`),api("/api/admin/admins")]);
+    admins=a.items;adminPages=d.pages;
+    $("adminPage").textContent=`Page ${d.page} of ${d.pages} · ${d.total} requests`;
+    $("adminRows").innerHTML=d.items.map((x,i)=>{
+      const poster=x.poster_url?`<div><a href="${esc(posterSrc(x.poster_url))}" target="_blank" rel="noopener">Poster</a></div>`:"";
+      const serial=(d.page-1)*30+i+1;
+      return `<tr data-id="${esc(x.request_id)}"><td class="serial">${serial}</td><td><b>${esc(x.title)}</b>${poster}</td>`
+      +`<td class="rcode">${esc(x.request_id)}</td>`
+      +`<td>${esc(x.first_name)}<div class="small muted">@${esc(x.username)}</div><div class="small muted">ID ${esc(x.telegram_user_id)}</div></td>`
+      +`<td>${esc(x.platform)}</td>`
+      +`<td><select class="ws" data-s="${esc(x.work_status)}">${WORK.map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td>`
+      +`<td><select class="ds">${DRAMA.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td>`
+      +`<td><select class="as"><option value="">Unassigned</option>${admins.map(m=>`<option ${m.admin_name===x.assigned_admin?"selected":""}>${esc(m.admin_name)}</option>`).join("")}</select></td>`
+      +`<td><textarea class="notes">${esc(x.admin_notes||"")}</textarea></td>`
+      +`<td><input class="link" value="${esc(x.link||"")}"></td>`
+      +`<td><button class="btn save">Save</button>${x.archived?`<div><span class="tag">Archived</span></div>`:""}</td></tr>`;
+    }).join("")||`<tr><td colspan="11" class="muted">No requests here.</td></tr>`;
+    document.querySelectorAll("#adminRows select.ws").forEach(s=>s.onchange=()=>s.dataset.s=s.value);
+    document.querySelectorAll(".save").forEach(b=>b.onclick=async()=>{
+      const tr=b.closest("tr");
+      try{
+        const r=await api("/api/admin/requests",{method:"PATCH",body:JSON.stringify({request_id:tr.dataset.id,work_status:tr.querySelector(".ws").value,drama_status:tr.querySelector(".ds").value,assigned_admin:tr.querySelector(".as").value,admin_notes:tr.querySelector(".notes").value,link:tr.querySelector(".link").value})});
+        b.textContent="Saved";setTimeout(()=>b.textContent="Save",1200);
+        if(!!r.archived!==adminArchive)setTimeout(loadAdmin,700);
+      }catch(e){showError(e)}
+    });
+  }catch(e){$("adminRows").innerHTML=`<tr><td colspan="11">${esc(e.message)}</td></tr>`}
+}
+$("adminRefresh").onclick=()=>{adminPage=1;loadAdmin()};
+$("adminSearch").onkeydown=e=>{if(e.key==="Enter"){adminPage=1;loadAdmin()}};
+$("adminPrev").onclick=()=>{adminPage=Math.max(1,adminPage-1);loadAdmin()};
+$("adminNext").onclick=()=>{adminPage=Math.min(adminPages,adminPage+1);loadAdmin()};
+function setArchiveView(h){adminArchive=h;adminPage=1;$("admActive").classList.toggle("on",!h);$("admHistory").classList.toggle("on",h);loadAdmin()}
+$("admActive").onclick=()=>setArchiveView(false);
+$("admHistory").onclick=()=>setArchiveView(true);
+
+/* ---------- Admin: add and edit dramas ---------- */
+$("addDrama").onclick=async()=>{
+  const btn=$("addDrama"),msg=$("adminMsg");
+  btn.disabled=true;
+  try{
+    const file=$("newPosterFile").files[0];
+    if(file)msg.textContent="Uploading poster…";
+    const poster=await uploadPoster(file,false);
+    await api("/api/admin/dramas",{method:"POST",body:JSON.stringify({title:$("newTitle").value,poster_url:poster,platform:$("newPlatform").value,watch_link:$("newWatch").value,details:$("newDetails").value,drama_status:$("newDramaStatus").value})});
+    msg.textContent="Drama added.";
+    $("newTitle").value="";$("newPosterFile").value="";$("newPlatform").value="";$("newWatch").value="";$("newDetails").value="";$("newDramaStatus").value="none";
+    loadDramas();loadDramaManager();
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
+let manageTimer=null;
+async function loadDramaManager(){
+  try{
+    const q=encodeURIComponent($("dramaManageSearch").value.trim());
+    const d=await api(`/api/admin/dramas?q=${q}&page=1`);
+    $("dramaManageRows").innerHTML=d.items.map(x=>`<div class="panel manage-row"><div class="t"><b>${esc(x.title)}</b><div class="muted small">ID ${x.id}${x.status_set?" · "+esc(x.drama_status):""}</div></div><button class="btn editDrama" data-id="${x.id}">Edit</button></div>`).join("")||"<p class=muted>No dramas found.</p>";
+    document.querySelectorAll(".editDrama").forEach(b=>b.onclick=()=>{
+      const x=d.items.find(v=>v.id===Number(b.dataset.id));
+      if(!x)return;
+      $("editDramaId").value=x.id;
+      $("editDramaTitle").value=x.title||"";
+      editPoster=x.poster_url||"";
+      const pv=$("editPosterPreview");
+      if(editPoster){pv.src=posterSrc(editPoster);pv.classList.remove("hidden");$("editPosterNote").textContent="Current poster is kept unless you choose a new image."}
+      else{pv.classList.add("hidden");pv.removeAttribute("src");$("editPosterNote").textContent="No poster yet."}
+      $("editDramaPosterFile").value="";
+      $("editDramaPlatform").value=x.platform||"";
+      $("editDramaWatch").value=x.watch_link||"";
+      $("editDramaDetails").value=x.details||"";
+      $("editDramaStatus").value=x.status_set?(x.drama_status||"Ongoing"):"none";
+      $("editDramaBox").classList.remove("hidden");
+      $("editDramaMsg").textContent="";
+      $("editDramaBox").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }catch(e){$("dramaManageRows").textContent=e.message}
+}
+$("dramaManageSearch").oninput=()=>{clearTimeout(manageTimer);manageTimer=setTimeout(loadDramaManager,250)};
+$("deleteDrama").onclick=async()=>{
+  const id=Number($("editDramaId").value),name=$("editDramaTitle").value;
+  if(!id||!confirm(`Delete "${name}" from the library?\n\nIt will also be removed from Zero's library. The channel post is not deleted.`))return;
+  const btn=$("deleteDrama"),msg=$("editDramaMsg");btn.disabled=true;
+  try{
+    await api("/api/admin/dramas/delete",{method:"POST",body:JSON.stringify({id})});
+    $("editDramaBox").classList.add("hidden");
+    await loadDramaManager();await loadDramas();
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
+$("cancelDramaEdit").onclick=()=>$("editDramaBox").classList.add("hidden");
+$("saveDramaEdit").onclick=async()=>{
+  const btn=$("saveDramaEdit"),msg=$("editDramaMsg");
+  btn.disabled=true;
+  try{
+    const file=$("editDramaPosterFile").files[0];
+    if(file)msg.textContent="Uploading poster…";
+    const poster=file?await uploadPoster(file,false):editPoster;
+    await api("/api/admin/dramas",{method:"PATCH",body:JSON.stringify({id:Number($("editDramaId").value),title:$("editDramaTitle").value,poster_url:poster,platform:$("editDramaPlatform").value,watch_link:$("editDramaWatch").value,details:$("editDramaDetails").value,drama_status:$("editDramaStatus").value})});
+    msg.textContent="Changes saved.";
+    $("editDramaBox").classList.add("hidden");
+    await loadDramaManager();await loadDramas();
+  }catch(e){msg.textContent=e.message}
+  finally{btn.disabled=false}
+};
+
+/* ---------- Admin: messages ---------- */
+async function loadInbox(){
+  $("inbox").classList.remove("hidden");$("threadView").classList.add("hidden");
+  try{
+    const d=await api("/api/admin/messages");
+    setAdminBadges(d.unread_total||0);
+    $("inbox").innerHTML=d.items.map(c=>{
+      const name=esc(c.first_name||"Member")+(c.username?` <span class="muted">@${esc(c.username)}</span>`:"");
+      const prev=c.last?`${c.last.sender==="admin"?"You: ":""}${esc(c.last.body)}`:"";
+      return `<div class="panel manage-row msgrow" data-uid="${esc(c.telegram_user_id)}"><div class="t"><b>${name}</b><div class="muted small ellip">${prev}</div><div class="muted small">ID ${esc(c.telegram_user_id)} · ${esc(fmt(c.last&&c.last.created_at))}</div></div>${c.unread>0?`<span class="nbadge" style="position:static">${c.unread}</span>`:""}</div>`;
+    }).join("")||"<p class=muted>No messages yet.</p>";
+    document.querySelectorAll(".msgrow").forEach(r=>r.onclick=()=>openThread(r.dataset.uid));
+  }catch(e){$("inbox").textContent=e.message}
+}
+async function openThread(uid){
+  try{
+    const d=await api("/api/admin/messages?user_id="+encodeURIComponent(uid));
+    curUid=uid;
+    $("threadWho").textContent=(d.user.first_name||"Member")+(d.user.username?" @"+d.user.username:"")+" · ID "+uid;
+    $("adminThread").innerHTML=d.items.map(m=>`<div class="bub ${m.sender==="admin"?"me":"adm"}">${esc(m.body)}<div class="bm">${m.sender==="admin"?"You"+(m.admin_name?" · "+esc(m.admin_name):""):esc(m.category||"")} · ${esc(fmt(m.created_at))}</div></div>`).join("");
+    $("inbox").classList.add("hidden");$("threadView").classList.remove("hidden");
+    $("replyBody").value="";$("replyErr").textContent="";$("replyNote").textContent="";
+    const t=$("adminThread");t.scrollTop=t.scrollHeight;
+    checkAdminUnread();
+  }catch(e){showError(e)}
+}
+$("threadBack").onclick=loadInbox;
+$("replyBody").oninput=()=>{$("replyErr").textContent=""};
+$("sendReply").onclick=async()=>{
+  const body=$("replyBody").value.trim();
+  if(!body){$("replyErr").textContent="Write a reply first";return}
+  const btn=$("sendReply");btn.disabled=true;
+  try{
+    const r=await api("/api/admin/messages",{method:"POST",body:JSON.stringify({telegram_user_id:curUid,body})});
+    await openThread(curUid);
+    $("replyNote").textContent=r.delivered?"Sent. The member also got it in their Zero chat.":"Saved. Zero couldn't message them (they may not have started the bot), but they will see it in the app.";
+  }catch(e){$("replyErr").textContent=e.message}
+  finally{btn.disabled=false}
+};
+
+/* ---------- Admin: admins ---------- */
+async function loadAdminsList(){
+  try{
+    const a=await api("/api/admin/admins");
+    $("adminList").innerHTML=a.items.map(m=>`<div class="panel manage-row"><div class="t"><b>${esc(m.admin_name)}</b><div class="muted small">ID ${esc(m.telegram_user_id)}${m.is_you?' <span class="tag">You</span>':""}${m.protected?' <span class="tag">Owner</span>':""}</div>${m.protected&&m.is_you?`<div class="row" style="margin-top:9px"><input class="ownerNameInput" value="${esc(m.admin_name)}" maxlength="120" aria-label="Owner display name"><button class="btn saveOwnerName" data-id="${esc(m.telegram_user_id)}">Save name</button></div>`:""}</div>${(m.protected||m.is_you)?"":`<button class="btn rmAdmin" data-id="${esc(m.telegram_user_id)}">Remove</button>`}</div>`).join("")||"<p class=muted>No admins.</p>";
+    document.querySelectorAll(".saveOwnerName").forEach(b=>b.onclick=async()=>{
+      const input=b.parentElement.querySelector(".ownerNameInput"),name=input.value.trim();
+      if(!name){showError(new Error("Enter a display name."));return}
+      b.disabled=true;
+      try{await api("/api/admin/admins",{method:"PATCH",body:JSON.stringify({telegram_user_id:b.dataset.id,admin_name:name})});loadAdminsList()}
+      catch(e){showError(e);b.disabled=false}
+    });
+    document.querySelectorAll(".rmAdmin").forEach(b=>b.onclick=async()=>{
+      if(!confirm("Remove this admin?"))return;
+      try{await api("/api/admin/admins",{method:"PATCH",body:JSON.stringify({telegram_user_id:b.dataset.id})});loadAdminsList()}catch(e){showError(e)}
+    });
+  }catch(e){$("adminList").textContent=e.message}
+}
+$("addAdmin").onclick=async()=>{
+  const msg=$("addAdminMsg"),id=$("newAdminId").value.trim(),name=$("newAdminName").value.trim();
+  if(!/^\d{4,20}$/.test(id)||!name){msg.textContent="Enter the numeric Telegram ID and a name.";return}
+  try{
+    await api("/api/admin/admins",{method:"POST",body:JSON.stringify({telegram_user_id:id,admin_name:name})});
+    msg.textContent="Admin added.";$("newAdminId").value="";$("newAdminName").value="";loadAdminsList();
+  }catch(e){msg.textContent=e.message}
+};
+
+/* ---------- Start ---------- */
+(async()=>{
+  if(!initData){$("login").textContent="Please open this page from the BLvers Library button in Telegram. Telegram login is required.";return}
+  try{
+    const d=await api("/api/me");
+    isAdminUser=!!d.user.isAdmin;
+    $("login").classList.add("hidden");$("app").classList.remove("hidden");
+    $("hello").textContent=`Welcome, ${d.user.first_name}`;
+    if(isAdminUser)$("adminTab").classList.remove("hidden");
+    view=getPref("blv_view","grid")==="list"?"list":"grid";syncControls();
+    await loadDramas();
+    checkUnread();
+    if(isAdminUser)checkAdminUnread();
+    const want=new URLSearchParams(location.search).get("tab")||tg?.initDataUnsafe?.start_param||"";
+    if(["library","submit","requests","bookmarks"].includes(want)||(want==="admin"&&isAdminUser))tab(want);
+  }catch(e){$("login").textContent=e.message}
+})();
+</script></body></html>
