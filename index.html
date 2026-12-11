@@ -769,6 +769,16 @@ $("sendRequest").onclick=async()=>{
     let d;
     try{d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}
     catch(e){
+      if(e.status===409&&e.data?.already_uploaded){
+        const dr=e.data.drama||{};
+        msg.innerHTML=`✦ <b>Already uploaded!</b> <b>${esc(dr.title||"This drama")}</b> is already in the library.`+(dr.watch_link&&/^https:\/\/t\.me\//i.test(dr.watch_link)?` <a href="${esc(dr.watch_link)}" target="_blank" rel="noopener">Open it</a>`:" Search for it on the Library page.");
+        return;
+      }
+      if(e.status===409&&e.data?.already_requested){
+        const rq=e.data.request||{};
+        msg.innerHTML=`✦ <b>Already requested.</b> <b>${esc(rq.title||"This drama")}</b> is already on our list${rq.work_status?` (status: ${esc(rq.work_status)})`:""}.`;
+        return;
+      }
       if(e.status===409&&e.data?.duplicate){
         const found=[...(e.data.requests||[]).map(x=>x.title),...(e.data.dramas||[]).map(x=>x.title)].join(", ");
         if(!confirm(`Possible duplicate found: ${found}. Submit anyway?`)){msg.textContent="Submission cancelled.";return}
