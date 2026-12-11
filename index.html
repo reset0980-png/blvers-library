@@ -292,6 +292,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 
 <div id="adm-requests" class="sub">
 <div class="row"><input id="adminSearch" placeholder="Search requests"><button class="btn" id="adminRefresh">Refresh</button></div>
+<div class="row" style="margin-top:8px"><button class="btn" id="adminMatch">Match requests with library</button><span class="muted small" id="adminMatchMsg"></span></div>
 <div class="chips"><button id="admActive" class="chip on">Active</button><button id="admHistory" class="chip">History</button></div>
 <div class="tablewrap"><table><thead><tr><th>S.No.</th><th>Title</th><th>Poster</th><th>Request ID</th><th>Member</th><th>Platform</th><th>Work status</th><th>Drama status</th><th>Assigned admin</th><th>Admin notes</th><th>Link</th><th>Save</th></tr></thead><tbody id="adminRows"></tbody></table></div>
 <div class="pager"><button class="btn" id="adminPrev">Previous</button><span id="adminPage" class="muted"></span><button class="btn" id="adminNext">Next</button></div>
@@ -870,6 +871,15 @@ async function loadAdmin(){
     });
   }catch(e){$("adminRows").innerHTML=`<tr><td colspan="12">${esc(e.message)}</td></tr>`}
 }
+$("adminMatch").onclick=async()=>{
+  const b=$("adminMatch"),m=$("adminMatchMsg");b.disabled=true;m.textContent="Checking...";
+  try{
+    const d=await api("/api/admin/requests/auto-match",{method:"POST",body:"{}"});
+    m.textContent=d.closed?`${d.closed} request${d.closed>1?"s":""} found in the library and moved to History.`:"No open request matches an uploaded drama.";
+    if(d.closed){adminPage=1;loadAdmin()}
+  }catch(e){m.textContent="";showError(e)}
+  finally{b.disabled=false}
+};
 $("adminRefresh").onclick=()=>{adminPage=1;loadAdmin()};
 $("adminSearch").onkeydown=e=>{if(e.key==="Enter"){adminPage=1;loadAdmin()}};
 $("adminPrev").onclick=()=>{adminPage=Math.max(1,adminPage-1);loadAdmin()};
