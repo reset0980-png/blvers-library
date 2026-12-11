@@ -147,6 +147,16 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .bm-btn.on{background:var(--gold);color:#171512;border-color:var(--gold)}
 .bm-btn.on svg{fill:currentColor}
 .bm-btn.inline{position:static;flex:0 0 34px;width:34px;height:34px}
+.fav-btn{position:absolute;top:7px;left:7px;z-index:6;width:30px;height:30px;border-radius:50%;border:1px solid rgba(210,176,112,.45);background:rgba(15,16,19,.82);color:#f0dfb5;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.fav-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fav-btn.on{background:#e5707e;color:#171512;border-color:#e5707e}
+.fav-btn.on svg{fill:currentColor}
+.fav-btn.inline{position:static;flex:0 0 34px;width:34px;height:34px}
+.pwrap .fav-btn:not(.inline)+.badge{left:42px;top:10px;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .btnpair{display:flex;gap:6px;flex:0 0 auto}
+#bmSheet.social-mode #rateBlock,#bmSheet.social-mode #bmStats{display:none}
+#bmSheet.review-read-mode #rateBlock,#bmSheet.review-write-mode #rateBlock,#bmSheet.review-read-mode #bmStats,#bmSheet.review-write-mode #bmStats{display:none}
+#rateBlock{margin:4px 0 6px}
 .rate-tag{position:absolute;left:7px;bottom:7px;z-index:5;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(15,16,19,.88);color:#f4cf72;border:1px solid rgba(210,176,112,.45)}
 .lrow .pwrap .badge{top:4px;left:4px;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;padding:2px 6px}
 .rate-in{font-size:12px;color:#f4cf72;margin-top:3px}
@@ -164,11 +174,6 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .bmopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
 .bmopt{display:flex;align-items:center;gap:8px;justify-content:center;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:12px;padding:13px 8px;font:inherit;font-size:14px;cursor:pointer}
 .bmopt.on{background:var(--gold);color:#171512;border-color:var(--gold)}
-.watch-rating{border:1px solid var(--line);border-radius:12px;padding:12px;margin:-2px 0 12px;text-align:center;background:#191a1d}
-.watch-rating-title{font:600 14px Georgia,serif;color:var(--gold);margin-bottom:8px}
-.watch-rating-stars{display:flex;gap:6px;justify-content:center}
-.watch-rating-stars button{flex:1;max-width:48px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--gold);padding:7px 2px;font-size:23px;cursor:pointer}
-.watch-rating-skip{margin-top:8px;background:transparent;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
 .bmopts.three{grid-template-columns:repeat(3,1fr)}
 .bmopts.three .bmopt{padding:11px 4px;font-size:13px;flex-direction:column;gap:3px}
 #bmSheet.social-mode .bmopts{display:none}
@@ -340,17 +345,8 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <button class="bmopt" data-k="want">⏳ Want to watch</button>
 <button class="bmopt" data-k="seen">✅ Watched</button>
 </div>
-<div id="watchRating" class="watch-rating hidden">
-  <div class="watch-rating-title">⭐ How would you rate this drama?</div>
-  <div class="watch-rating-stars" id="watchRatingStars">
-    <button type="button" data-rating="1" aria-label="1 star">☆</button>
-    <button type="button" data-rating="2" aria-label="2 stars">☆</button>
-    <button type="button" data-rating="3" aria-label="3 stars">☆</button>
-    <button type="button" data-rating="4" aria-label="4 stars">☆</button>
-    <button type="button" data-rating="5" aria-label="5 stars">☆</button>
-  </div>
-  <button type="button" class="watch-rating-skip" id="watchRatingSkip">Maybe later</button>
-</div>
+<div id="rateBlock" class="hidden"><div class="muted"><span id="rateAsk">Your rating</span> <span id="bmRateLabel"></span></div><div class="stars" id="bmStars"></div><div class="row"><button class="btn hidden" id="bmSkipRate">Skip for now</button><button class="btn hidden" id="bmClearRate">Clear my rating</button></div></div>
+<div id="bmStats" style="margin-top:10px"></div>
 <div id="reviewMenu" style="gap:9px;margin-top:8px">
 <button class="review-choice" id="readReviews"><span class="rvi">📖</span><span><b>Read Reviews</b><small><span id="rvMenuCount">See what other members think</span></small></span></button>
 <button class="review-choice" id="writeReview"><span class="rvi">✎</span><span><b>Write a Review</b><small>Share your thoughts with the community</small></span></button>
@@ -449,21 +445,25 @@ const itemMap=new Map();
 const RATE_LABELS={1:"Not for me",2:"It was okay",3:"Good",4:"Great",5:"Loved it"};
 function flagsOf(x){const m=x.mine;return m&&(m.saved||m.fav||m.want||m.seen)}
 function tagIcons(m){return m?[m.saved?"🔖":"",m.fav?"♥":"",m.want?"⏳":"",m.seen?"✅":""].join(" ").replace(/\s+/g," ").trim():""}
+const FAV_SVG='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>';
 function cardHtml(x,grid,opt){
   opt=opt||{};
   const link=safeUrl(x.watch_link);
   const badge=Number(x.status_set)===1?`<span class="badge" data-s="${esc(x.drama_status)}">${esc(x.drama_status)}</span>`:"";
   const plat=x.platform?`<div class="plat">${esc(x.platform)}</div>`:`<div class="plat"></div>`;
+  const star=opt.myRating?`<span class="rate-tag">★ ${esc(opt.myRating)}</span>`:(x.rating_avg?`<span class="rate-tag">★ ${esc(x.rating_avg)}</span>`:"");
   const bmBtn=link&&!opt.edit?`<button class="bm-btn${flagsOf(x)?" on":""}${grid?"":" inline"}" data-link="${esc(link)}" aria-label="My lists">${BM_SVG}</button>`:"";
+  const favBtn=link&&!opt.edit?`<button class="fav-btn${x.mine&&x.mine.fav?" on":""}${grid?"":" inline"}" data-fav="${esc(link)}" aria-label="Favourite" title="Favourite">${FAV_SVG}</button>`:"";
   const sel=opt.edit?`<span class="sel${opt.picked?" on":""}"></span>`:"";
   const tags=opt.tags?`<div class="tags">${esc(opt.tags)}</div>`:"";
   const cls=(grid?"card":"lrow")+(opt.edit?" selcard"+(opt.picked?" picked":""):"");
   const open=(link&&!opt.edit)?`<a class="${cls}" href="${esc(link)}" target="_blank" rel="noopener">`:`<div class="${cls}" data-link="${esc(link||x.watch_link||"")}">`;
   const close=(link&&!opt.edit)?"</a>":"</div>";
-  const labels=`${x.platform?`<span class="platform-tag">${esc(x.platform)}</span>`:""}${badge}${grid?bmBtn:""}${sel}`;
-  const social=`${!opt.edit&&link?`<div class="socialbar" data-link="${esc(link)}"><button type="button" data-social="like" aria-label="Like" title="Like">👍 <span class="social-count" data-like-count>0</span></button><button type="button" data-social="dislike" aria-label="Dislike" title="Dislike">👎 <span class="social-count" data-dislike-count>0</span></button><button type="button" data-social="reviews" aria-label="Reviews" title="Reviews">✎ <span class="social-count" data-review-count>0</span></button></div>`:""}`;
+  const labels=`${x.platform?`<span class="platform-tag">${esc(x.platform)}</span>`:""}${favBtn}${badge}${star}${bmBtn}${sel}`;
+  const social=`${!opt.edit&&link?`<div class="socialbar" data-link="${esc(link)}"><button type="button" data-social="like" class="${x.mine_reaction==="like"?"on":""}" aria-label="Like" title="Like">👍 <span class="social-count" data-like-count>${Number(x.likes)||0}</span></button><button type="button" data-social="dislike" class="${x.mine_reaction==="dislike"?"on":""}" aria-label="Dislike" title="Dislike">👎 <span class="social-count" data-dislike-count>${Number(x.dislikes)||0}</span></button><button type="button" data-social="reviews" aria-label="Reviews" title="Reviews">✎ <span class="social-count" data-review-count>${Number(x.review_count)||0}</span></button></div>`:""}`;
   if(grid)return `<div class="drama-wrap">${open}${posterBox(x.poster_url,x.title,labels)}<h3>${esc(x.title)}</h3>${plat}${tags}${close}${social}</div>`;
-  return `<div class="drama-wrap">${open}${posterBox(x.poster_url,x.title,sel+badge)}<div class="tx"><h3>${esc(x.title)}</h3>${x.platform?`<div class="plat">${esc(x.platform)}</div>`:""}${tags}</div>${bmBtn}${close}${social}</div>`;
+  const rt=opt.myRating?`<div class="rate-in">★ ${esc(opt.myRating)}</div>`:(x.rating_avg?`<div class="rate-in">★ ${esc(x.rating_avg)}</div>`:"");
+  return `<div class="drama-wrap">${open}${posterBox(x.poster_url,x.title,sel+badge)}<div class="tx"><h3>${esc(x.title)}</h3>${x.platform?`<div class="plat">${esc(x.platform)}</div>`:""}${rt}${tags}</div>${link&&!opt.edit?`<div class="btnpair">${favBtn}${bmBtn}</div>`:""}${close}${social}</div>`;
 }
 async function loadDramas(){
   const q=encodeURIComponent($("search").value.trim());
@@ -475,25 +475,6 @@ async function loadDramas(){
   d.items.forEach(x=>{if(x.watch_link)itemMap.set(safeUrl(x.watch_link),x)});
   $("dramas").className=grid?"grid":"list";
   $("dramas").innerHTML=d.items.map(x=>cardHtml(x,grid)).join("")||"<p class=muted>No dramas found.</p>";
-  loadCardReactionCounts(d.items);
-}
-async function loadCardReactionCounts(items){
-  const jobs=(items||[]).slice(0,30).map(async item=>{
-    const link=safeUrl(item.watch_link||item.link);if(!link)return;
-    const bar=[...document.querySelectorAll(".socialbar")].find(el=>el.dataset.link===link);
-    if(!bar)return;
-    try{
-      const d=await api("/api/drama-info?link="+encodeURIComponent(link));
-      // Ignore results for cards that have since been replaced by a search/page change.
-      if(!bar.isConnected)return;
-      const like=bar.querySelector("[data-like-count]"),dislike=bar.querySelector("[data-dislike-count]");
-      if(like)like.textContent=d.likes??0;if(dislike)dislike.textContent=d.dislikes??0;
-      const reviews=bar.querySelector("[data-review-count]");if(reviews)reviews.textContent=d.review_count??0;
-      bar.querySelector('[data-social="like"]')?.classList.toggle("on",d.mine_reaction==="like");
-      bar.querySelector('[data-social="dislike"]')?.classList.toggle("on",d.mine_reaction==="dislike");
-    }catch(e){/* Counts remain at zero if the member session is unavailable. */}
-  });
-  await Promise.all(jobs);
 }
 function syncControls(){
   $("vGrid").classList.toggle("on",view==="grid");$("vList").classList.toggle("on",view==="list");
@@ -508,7 +489,46 @@ $("vGrid").onclick=()=>{view="grid";setPref("blv_view",view);syncControls();load
 $("vList").onclick=()=>{view="list";setPref("blv_view",view);syncControls();loadDramas().catch(showError)};
 $("sRecent").onclick=()=>{sort="recent";page=1;syncControls();loadDramas().catch(showError)};
 $("sAz").onclick=()=>{sort="az";page=1;syncControls();loadDramas().catch(showError)};
+function setSocial(link,p){
+  const it=itemMap.get(link);if(it)Object.assign(it,p);
+  document.querySelectorAll(".socialbar").forEach(bar=>{
+    if(bar.dataset.link!==link)return;
+    const set=(sel,v)=>{const el=bar.querySelector(sel);if(el&&v!==undefined)el.textContent=v};
+    set("[data-like-count]",p.likes);set("[data-dislike-count]",p.dislikes);set("[data-review-count]",p.review_count);
+    if("mine_reaction" in p){
+      bar.querySelector('[data-social="like"]')?.classList.toggle("on",p.mine_reaction==="like");
+      bar.querySelector('[data-social="dislike"]')?.classList.toggle("on",p.mine_reaction==="dislike");
+    }
+  });
+}
+async function socialClick(e){
+  const social=e.target.closest("[data-social]");
+  if(!social)return false;
+  e.preventDefault();e.stopPropagation();
+  const bar=social.closest(".socialbar"),link=bar&&bar.dataset.link,kind=social.dataset.social;
+  if(!link)return true;
+  if(kind==="reviews"){openBm(link,"social");return true}
+  social.disabled=true;
+  try{
+    const next=social.classList.contains("on")?"none":kind;
+    const d=await api("/api/reactions",{method:"POST",body:JSON.stringify({link,reaction:next})});
+    setSocial(link,{likes:d.likes,dislikes:d.dislikes,mine_reaction:d.mine_reaction});
+  }catch(err){alert(err.message||"Could not save your response")}
+  finally{social.disabled=false}
+  return true;
+}
+async function toggleFav(link){
+  const it=itemMap.get(link);if(!it)return;
+  const on=!!bmState(link).fav;
+  try{
+    const d=await api("/api/bookmarks",{method:"POST",body:JSON.stringify({link,action:on?"unfav":"fav",title:it.title||""})});
+    applyState(link,d.state);
+    if(!$("bookmarks").classList.contains("hidden")){bmDirty=false;loadBookmarks()}
+  }catch(e){showError(e)}
+}
 function cardClick(e){
+  const f=e.target.closest(".fav-btn");
+  if(f){e.preventDefault();e.stopPropagation();toggleFav(f.dataset.fav);return}
   const b=e.target.closest(".bm-btn");
   if(b){e.preventDefault();e.stopPropagation();openBm(b.dataset.link);return}
   const a=e.target.closest("a.card,a.lrow");
@@ -516,31 +536,11 @@ function cardClick(e){
   const h=a.getAttribute("href");
   if(/^https?:\/\/t\.me\//i.test(h)&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(h)}
 }
-$("dramas").addEventListener("click",async e=>{
-  const social=e.target.closest("[data-social]");
-  if(!social)return;
-  e.preventDefault();e.stopPropagation();
-  const bar=social.closest(".socialbar"),link=bar?.dataset.link,kind=social.dataset.social;
-  if(!link)return;
-  if(kind==="reviews"){
-    openBm(link,"social");
-    return;
-  }
-  social.disabled=true;
-  try{
-    const next=social.classList.contains("on")?"none":kind;
-    const d=await api("/api/reactions",{method:"POST",body:JSON.stringify({link,reaction:next})});
-    bar.querySelector('[data-social="like"]').classList.toggle("on",d.mine_reaction==="like");
-    bar.querySelector('[data-social="dislike"]').classList.toggle("on",d.mine_reaction==="dislike");
-    bar.querySelector('[data-like-count]').textContent=d.likes??0;
-    bar.querySelector('[data-dislike-count]').textContent=d.dislikes??0;
-  }catch(err){alert(err.message||"Could not save your response")}
-  finally{social.disabled=false}
-});
-$("dramas").addEventListener("click",cardClick);
+$("dramas").addEventListener("click",e=>{if(e.target.closest("[data-social]")){socialClick(e);return}cardClick(e)});
 $("bmItems").addEventListener("click",e=>{
+  if(e.target.closest("[data-social]")){socialClick(e);return}
   const sc=e.target.closest(".selcard");
-  if(sc&&!e.target.closest(".bm-btn")){bmTogglePick(sc);return}
+  if(sc&&!e.target.closest(".bm-btn,.fav-btn")){bmTogglePick(sc);return}
   cardClick(e);
 });
 
@@ -548,12 +548,19 @@ $("bmItems").addEventListener("click",e=>{
 let bmCur="",bmDirty=false;
 const BM_ON={saved:"save",fav:"fav",want:"want",seen:"seen"},BM_OFF={saved:"unsave",fav:"unfav",want:"unwant",seen:"unseen"};
 function bmState(link){const it=itemMap.get(link);return (it&&it.mine)||{saved:0,fav:0,want:0,seen:0,rating:null}}
-let bmInfo=null,rvTouched=false;
+let bmInfo=null,rvTouched=false,rateAsk=false;
 function renderBm(){
   const st=bmState(bmCur),it=itemMap.get(bmCur)||{};
   $("bmTitle").textContent=it.title||"";
   document.querySelectorAll(".bmopt").forEach(b=>b.classList.toggle("on",!!st[b.dataset.k]));
-  $("watchRating").classList.add("hidden");
+  $("rateBlock").classList.toggle("hidden",!st.seen);
+  const asking=rateAsk&&!st.rating;
+  $("rateAsk").textContent=asking?"How was it?":"Your rating";
+  $("bmRateLabel").textContent=st.rating?"· "+RATE_LABELS[st.rating]:"";
+  $("bmStars").innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${st.rating&&n<=st.rating?"on":""}" aria-label="${n} star${n>1?"s":""}: ${RATE_LABELS[n]}">★</button>`).join("");
+  $("bmStars").querySelectorAll("button").forEach(b=>b.onclick=()=>{rateAsk=false;bmAct("rate",Number(b.dataset.n))});
+  $("bmClearRate").classList.toggle("hidden",!st.rating);
+  $("bmSkipRate").classList.toggle("hidden",!asking);
   const tg1=bmCur+(bmCur.includes("?")?"&":"?")+"comment=1";
   $("bmTg").setAttribute("href",tg1);
 }
@@ -561,24 +568,31 @@ function applyState(link,state){
   const it=itemMap.get(link);if(!it)return;
   it.mine=state;bmDirty=true;
   document.querySelectorAll(".bm-btn").forEach(b=>{if(b.dataset.link===link)b.classList.toggle("on",!!flagsOf(it))});
+  document.querySelectorAll(".fav-btn").forEach(b=>{if(b.dataset.fav===link)b.classList.toggle("on",!!(it.mine&&it.mine.fav))});
 }
 async function bmAct(action,rating){
   $("bmErr").textContent="";
   const it=itemMap.get(bmCur)||{};
   try{
     const d=await api("/api/bookmarks",{method:"POST",body:JSON.stringify({link:bmCur,action,rating,title:it.title||""})});
-    applyState(bmCur,d.state);renderBm();loadStats();return true;
-  }catch(e){$("bmErr").textContent=e.message;return false}
+    applyState(bmCur,d.state);renderBm();loadStats();
+  }catch(e){$("bmErr").textContent=e.message}
 }
 function renderInfo(){
   const d=bmInfo;if(!d||d.link===undefined)return;
+  setSocial(d.link||bmCur,{likes:d.likes,dislikes:d.dislikes,review_count:d.review_count,mine_reaction:d.mine_reaction});
+  const r=d.rating;
+  if(r&&r.show){
+    const max=Math.max(1,...[1,2,3,4,5].map(n=>r.dist[n]||0));
+    $("bmStats").innerHTML=`<div><span class="gold">★ ${esc(r.avg)}</span> <span class="muted">· ${r.count} ratings</span></div>`+[5,4,3,2,1].map(n=>`<div class="dist"><span>${n}</span><span class="bar"><i style="width:${Math.round(((r.dist[n]||0)/max)*100)}%"></i></span><span>${r.dist[n]||0}</span></div>`).join("");
+  }else $("bmStats").innerHTML=r&&r.count?`<div class="muted small">Ratings appear once 3 members have rated.</div>`:"";
   $("rvCount").textContent=d.review_count?`· ${d.review_count}`:"";
   $("rvMenuCount").textContent=d.review_count?`${d.review_count} member review${d.review_count===1?"":"s"}`:"Be the first to share a review";
   const mine=d.reviews.find(x=>x.mine);
   if(!rvTouched){$("rvBody").value=mine?mine.body:"";updRvLen()}
   $("rvPost").textContent=mine?"Update review":"Post review";
   $("rvDel").classList.toggle("hidden",!mine);
-  $("rvList").innerHTML=d.reviews.map(x=>`<div class="rv"><div class="rvh"><b>${esc(x.name)}</b><span class="when">${esc(fmt(x.created_at))}</span>${x.can_delete&&!x.mine?`<button class="rvx" data-id="${x.id}">Delete</button>`:""}</div><div class="rvb">${esc(x.body)}</div></div>`).join("")||`<p class="muted small">No reviews yet. Be the first.</p>`;
+  $("rvList").innerHTML=d.reviews.map(x=>`<div class="rv"><div class="rvh"><b>${esc(x.name)}</b>${x.rating?`<span class="rate-in" style="margin:0">★ ${x.rating}</span>`:""}<span class="when">${esc(fmt(x.created_at))}</span>${x.can_delete&&!x.mine?`<button class="rvx" data-id="${x.id}">Delete</button>`:""}</div><div class="rvb">${esc(x.body)}</div></div>`).join("")||`<p class="muted small">No reviews yet. Be the first.</p>`;
   $("rvList").querySelectorAll(".rvx").forEach(b=>b.onclick=async()=>{
     if(!confirm("Delete this review?"))return;
     try{await api("/api/reviews/delete",{method:"POST",body:JSON.stringify({id:Number(b.dataset.id)})});loadStats()}catch(e){$("bmErr").textContent=e.message}
@@ -615,23 +629,22 @@ function openBm(link,mode="list"){
   if(!itemMap.get(link))return;
   $("bmSheet").classList.toggle("list-mode",mode==="list");$("bmSheet").classList.toggle("social-mode",mode==="social");
   showReviewMenu();
-  bmCur=link;bmInfo=null;rvTouched=false;$("bmErr").textContent="";$("rvList").textContent="";$("rvBody").value="";updRvLen();
+  bmCur=link;bmInfo=null;rvTouched=false;rateAsk=false;$("bmStats").textContent="";$("bmErr").textContent="";$("rvList").textContent="";$("rvBody").value="";updRvLen();
   renderBm();$("bmSheet").classList.remove("hidden");loadStats();
 }
 function closeBm(){
   $("bmSheet").classList.add("hidden");
   if(bmDirty&&!$("bookmarks").classList.contains("hidden")){bmDirty=false;loadBookmarks()}
 }
-document.querySelectorAll(".bmopt").forEach(b=>b.onclick=async()=>{
-  const k=b.dataset.k,wasOn=!!bmState(bmCur)[k];
-  const ok=await bmAct(wasOn?BM_OFF[k]:BM_ON[k]);
-  if(ok&&k==="seen"&&!wasOn){$("watchRating").classList.remove("hidden")}
+document.querySelectorAll(".bmopt").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k,st=bmState(bmCur);
+  // Marking something as watched starts the "How was it?" rating question.
+  if(k==="seen"&&!st.seen)rateAsk=true;
+  if(k==="seen"&&st.seen)rateAsk=false;
+  bmAct(st[k]?BM_OFF[k]:BM_ON[k]);
 });
-$("watchRatingStars").querySelectorAll("[data-rating]").forEach(b=>b.onclick=async()=>{
-  const rating=Number(b.dataset.rating);
-  if(await bmAct("rate",rating)){$("watchRating").classList.add("hidden")}
-});
-$("watchRatingSkip").onclick=()=>$("watchRating").classList.add("hidden");
+$("bmSkipRate").onclick=()=>{rateAsk=false;renderBm()};
+$("bmClearRate").onclick=()=>bmAct("unrate");
 $("bmClose").onclick=closeBm;$("bmBack").onclick=closeBm;
 $("readReviews").onclick=()=>$("bmSheet").classList.add("review-read-mode");
 $("writeReview").onclick=()=>$("bmSheet").classList.add("review-write-mode");
@@ -643,6 +656,7 @@ const BM_NAMES={all:"all your lists",fav:"Favourites",want:"Want to watch",seen:
 const BM_CHIPS={all:"All bookmarks",fav:"Favourites",want:"Want to watch",seen:"Watched"};
 function bmToCard(x){
   return {watch_link:x.link,title:x.title,poster_url:x.poster_url,platform:x.platform,status_set:x.status_set,drama_status:x.drama_status,
+    likes:x.likes||0,dislikes:x.dislikes||0,review_count:x.review_count||0,mine_reaction:x.mine_reaction||null,
     mine:{saved:x.saved,fav:x.fav,want:x.want,seen:x.seen,rating:x.rating}};
 }
 function updateEditBar(){
@@ -675,7 +689,6 @@ async function loadBookmarks(){
       const c=bmToCard(x);itemMap.set(x.link,c);
       return cardHtml(c,grid,{edit:bmEdit,picked:bmSel.has(x.link),myRating:x.rating,tags:bmList==="all"?tagIcons(c.mine):""});
     }).join("")||`<p class="muted">${$("bmSearch").value.trim()?"No bookmarks match your search.":"Nothing here yet. Tap the bookmark icon on any drama in the Library, or reply to a post in the group with /fav, /want or /seen."}</p>`;
-    loadCardReactionCounts(d.items);
     updateEditBar();
   }catch(e){$("bmItems").innerHTML=`<p class="muted">${esc(e.message)}</p>`}
 }
