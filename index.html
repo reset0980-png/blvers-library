@@ -138,6 +138,20 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .manage-row .t{flex:1;min-width:0}
 .manage-row .btn{flex:0 0 auto}
 .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asw{border-left:5px solid var(--c,#4a4538);border-radius:8px}
+.asw select{width:100%;color:var(--c,inherit);font-weight:600}
+.adot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c,#888);margin-right:7px;vertical-align:baseline}
+.swatches{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.swatches button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0;cursor:pointer}
+.swatches button.on{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
+#lightbox{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.97);display:flex;align-items:center;justify-content:center;padding:16px}
+#lightbox.hidden{display:none}
+#lightbox img{max-width:100%;max-height:86vh;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#lightbox .lbx{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#15161a;color:var(--gold);font-size:22px;line-height:1;cursor:pointer}
+#lightbox .lbt{position:absolute;left:16px;right:70px;top:22px;color:#e8dcc0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.postercell{display:block;width:56px;height:84px;border-radius:8px;border:1px solid var(--line);overflow:hidden;background:#24211b}
+.postercell img{width:100%;height:100%;object-fit:cover;display:block}
+.postercell.broken::after{content:"Poster";display:flex;height:100%;align-items:center;justify-content:center;font-size:11px;color:var(--gold)}
 .thumb{width:60px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin:4px 0}
 .msgrow{cursor:pointer}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
@@ -279,7 +293,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <div id="adm-requests" class="sub">
 <div class="row"><input id="adminSearch" placeholder="Search requests"><button class="btn" id="adminRefresh">Refresh</button></div>
 <div class="chips"><button id="admActive" class="chip on">Active</button><button id="admHistory" class="chip">History</button></div>
-<div class="tablewrap"><table><thead><tr><th>S.No.</th><th>Title</th><th>Request ID</th><th>Member</th><th>Platform</th><th>Work status</th><th>Drama status</th><th>Assigned admin</th><th>Admin notes</th><th>Link</th><th>Save</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>S.No.</th><th>Title</th><th>Poster</th><th>Request ID</th><th>Member</th><th>Platform</th><th>Work status</th><th>Drama status</th><th>Assigned admin</th><th>Admin notes</th><th>Link</th><th>Save</th></tr></thead><tbody id="adminRows"></tbody></table></div>
 <div class="pager"><button class="btn" id="adminPrev">Previous</button><span id="adminPage" class="muted"></span><button class="btn" id="adminNext">Next</button></div>
 </div>
 
@@ -335,6 +349,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 
 <button class="fab" id="fab"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Contact admin<span id="fabDot" class="dot hidden"></span></button>
 
+<div id="lightbox" class="hidden" role="dialog" aria-label="Poster"><button class="lbx" id="lbClose" aria-label="Close">×</button><div class="lbt" id="lbTitle"></div><img id="lbImg" alt="Poster"></div>
 <div id="bmSheet" class="overlay hidden">
 <div class="backdrop" id="bmBack"></div>
 <div class="sheet">
@@ -812,6 +827,15 @@ document.querySelectorAll("#subnav .chip").forEach(b=>b.onclick=()=>admShow(b.da
 function setAdminBadges(n){setBadge($("admBadge"),n);setBadge($("subMsgBadge"),n)}
 async function checkAdminUnread(){try{const d=await api("/api/admin/messages");setAdminBadges(d.unread_total||0)}catch(e){}}
 
+/* ---------- Poster viewer (stays inside the app) ---------- */
+function openPoster(src,title){$("lbImg").src=src;$("lbTitle").textContent=title||"";$("lightbox").classList.remove("hidden")}
+function closePoster(){$("lightbox").classList.add("hidden");$("lbImg").removeAttribute("src")}
+$("lbClose").onclick=closePoster;
+$("lightbox").addEventListener("click",e=>{if(e.target.id!=="lbImg")closePoster()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lightbox").classList.contains("hidden"))closePoster()});
+const ADMIN_COLORS=["#4da3ff","#5fcf80","#f0a04b","#a98bff","#35c2b5","#e6c84a","#7fd3f0","#a6d86a"];
+const adminColor=name=>((admins||[]).find(m=>m.admin_name===name)||{}).color||"";
+
 /* ---------- Admin: requests table ---------- */
 async function loadAdmin(){
   try{
@@ -820,20 +844,22 @@ async function loadAdmin(){
     admins=a.items;adminPages=d.pages;
     $("adminPage").textContent=`Page ${d.page} of ${d.pages} · ${d.total} requests`;
     $("adminRows").innerHTML=d.items.map((x,i)=>{
-      const poster=x.poster_url?`<div><a href="${esc(posterSrc(x.poster_url))}" target="_blank" rel="noopener">Poster</a></div>`:"";
+      const poster=x.poster_url?`<a class="postercell" href="${esc(posterSrc(x.poster_url))}" data-title="${esc(x.title)}" aria-label="View poster"><img loading="lazy" alt="Poster" src="${esc(posterSrc(x.poster_url))}" onerror="this.parentNode.classList.add('broken');this.remove()"></a>`:`<span class="muted small">No poster</span>`;
       const serial=(d.page-1)*30+i+1;
-      return `<tr data-id="${esc(x.request_id)}"><td class="serial">${serial}</td><td><b>${esc(x.title)}</b>${poster}</td>`
+      return `<tr data-id="${esc(x.request_id)}"><td class="serial">${serial}</td><td><b>${esc(x.title)}</b></td><td>${poster}</td>`
       +`<td class="rcode">${esc(x.request_id)}</td>`
       +`<td>${esc(x.first_name)}<div class="small muted">@${esc(x.username)}</div><div class="small muted">ID ${esc(x.telegram_user_id)}</div></td>`
       +`<td>${esc(x.platform)}</td>`
       +`<td><select class="ws" data-s="${esc(x.work_status)}">${WORK.map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td>`
       +`<td><select class="ds">${DRAMA.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td>`
-      +`<td><select class="as"><option value="">Unassigned</option>${admins.map(m=>`<option ${m.admin_name===x.assigned_admin?"selected":""}>${esc(m.admin_name)}</option>`).join("")}</select></td>`
+      +`<td><div class="asw" style="--c:${esc(adminColor(x.assigned_admin)||"#4a4538")}"><select class="as"><option value="">Unassigned</option>${admins.map(m=>`<option ${m.admin_name===x.assigned_admin?"selected":""}>${esc(m.admin_name)}</option>`).join("")}</select></div></td>`
       +`<td><textarea class="notes">${esc(x.admin_notes||"")}</textarea></td>`
       +`<td><input class="link" value="${esc(x.link||"")}"></td>`
       +`<td><button class="btn save">Save</button>${x.archived?`<div><span class="tag">Archived</span></div>`:""}</td></tr>`;
-    }).join("")||`<tr><td colspan="11" class="muted">No requests here.</td></tr>`;
+    }).join("")||`<tr><td colspan="12" class="muted">No requests here.</td></tr>`;
     document.querySelectorAll("#adminRows select.ws").forEach(s=>s.onchange=()=>s.dataset.s=s.value);
+    document.querySelectorAll("#adminRows select.as").forEach(s=>s.onchange=()=>s.parentNode.style.setProperty("--c",adminColor(s.value)||"#4a4538"));
+    document.querySelectorAll("#adminRows .postercell").forEach(a=>a.onclick=e=>{e.preventDefault();openPoster(a.getAttribute("href"),a.dataset.title)});
     document.querySelectorAll(".save").forEach(b=>b.onclick=async()=>{
       const tr=b.closest("tr");
       try{
@@ -842,7 +868,7 @@ async function loadAdmin(){
         if(!!r.archived!==adminArchive)setTimeout(loadAdmin,700);
       }catch(e){showError(e)}
     });
-  }catch(e){$("adminRows").innerHTML=`<tr><td colspan="11">${esc(e.message)}</td></tr>`}
+  }catch(e){$("adminRows").innerHTML=`<tr><td colspan="12">${esc(e.message)}</td></tr>`}
 }
 $("adminRefresh").onclick=()=>{adminPage=1;loadAdmin()};
 $("adminSearch").onkeydown=e=>{if(e.key==="Enter"){adminPage=1;loadAdmin()}};
@@ -965,7 +991,13 @@ $("sendReply").onclick=async()=>{
 async function loadAdminsList(){
   try{
     const a=await api("/api/admin/admins");
-    $("adminList").innerHTML=a.items.map(m=>`<div class="panel manage-row"><div class="t"><b>${esc(m.admin_name)}</b><div class="muted small">ID ${esc(m.telegram_user_id)}${m.is_you?' <span class="tag">You</span>':""}${m.protected?' <span class="tag">Owner</span>':""}</div>${m.protected&&m.is_you?`<div class="row" style="margin-top:9px"><input class="ownerNameInput" value="${esc(m.admin_name)}" maxlength="120" aria-label="Owner display name"><button class="btn saveOwnerName" data-id="${esc(m.telegram_user_id)}">Save name</button></div>`:""}</div>${(m.protected||m.is_you)?"":`<button class="btn rmAdmin" data-id="${esc(m.telegram_user_id)}">Remove</button>`}</div>`).join("")||"<p class=muted>No admins.</p>";
+    admins=a.items;
+    const iAmOwner=a.items.some(m=>m.is_you&&m.protected);
+    $("adminList").innerHTML=a.items.map(m=>`<div class="panel manage-row"><div class="t"><b><span class="adot" style="--c:${esc(m.color||"#888")}"></span>${esc(m.admin_name)}</b><div class="muted small">ID ${esc(m.telegram_user_id)}${m.is_you?' <span class="tag">You</span>':""}${m.protected?' <span class="tag">Owner</span>':""}</div>${m.protected&&m.is_you?`<div class="row" style="margin-top:9px"><input class="ownerNameInput" value="${esc(m.admin_name)}" maxlength="120" aria-label="Owner display name"><button class="btn saveOwnerName" data-id="${esc(m.telegram_user_id)}">Save name</button></div>`:""}${(m.is_you||iAmOwner)?`<div class="swatches" data-id="${esc(m.telegram_user_id)}">${ADMIN_COLORS.map(c=>`<button type="button" class="${c===m.color?"on":""}" style="--c:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join("")}</div>`:""}</div>${(m.protected||m.is_you)?"":`<button class="btn rmAdmin" data-id="${esc(m.telegram_user_id)}">Remove</button>`}</div>`).join("")||"<p class=muted>No admins.</p>";
+    document.querySelectorAll("#adminList .swatches button").forEach(b=>b.onclick=async()=>{
+      try{await api("/api/admin/admins",{method:"PATCH",body:JSON.stringify({telegram_user_id:b.parentNode.dataset.id,color:b.dataset.c})});loadAdminsList()}
+      catch(e){showError(e)}
+    });
     document.querySelectorAll(".saveOwnerName").forEach(b=>b.onclick=async()=>{
       const input=b.parentElement.querySelector(".ownerNameInput"),name=input.value.trim();
       if(!name){showError(new Error("Enter a display name."));return}
