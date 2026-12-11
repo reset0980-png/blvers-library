@@ -164,6 +164,11 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .bmopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
 .bmopt{display:flex;align-items:center;gap:8px;justify-content:center;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:12px;padding:13px 8px;font:inherit;font-size:14px;cursor:pointer}
 .bmopt.on{background:var(--gold);color:#171512;border-color:var(--gold)}
+.watch-rating{border:1px solid var(--line);border-radius:12px;padding:12px;margin:-2px 0 12px;text-align:center;background:#191a1d}
+.watch-rating-title{font:600 14px Georgia,serif;color:var(--gold);margin-bottom:8px}
+.watch-rating-stars{display:flex;gap:6px;justify-content:center}
+.watch-rating-stars button{flex:1;max-width:48px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--gold);padding:7px 2px;font-size:23px;cursor:pointer}
+.watch-rating-skip{margin-top:8px;background:transparent;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
 .bmopts.three{grid-template-columns:repeat(3,1fr)}
 .bmopts.three .bmopt{padding:11px 4px;font-size:13px;flex-direction:column;gap:3px}
 #bmSheet.social-mode .bmopts{display:none}
@@ -334,6 +339,17 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <button class="bmopt" data-k="fav">♥ Favourite</button>
 <button class="bmopt" data-k="want">⏳ Want to watch</button>
 <button class="bmopt" data-k="seen">✅ Watched</button>
+</div>
+<div id="watchRating" class="watch-rating hidden">
+  <div class="watch-rating-title">⭐ How would you rate this drama?</div>
+  <div class="watch-rating-stars" id="watchRatingStars">
+    <button type="button" data-rating="1" aria-label="1 star">☆</button>
+    <button type="button" data-rating="2" aria-label="2 stars">☆</button>
+    <button type="button" data-rating="3" aria-label="3 stars">☆</button>
+    <button type="button" data-rating="4" aria-label="4 stars">☆</button>
+    <button type="button" data-rating="5" aria-label="5 stars">☆</button>
+  </div>
+  <button type="button" class="watch-rating-skip" id="watchRatingSkip">Maybe later</button>
 </div>
 <div id="reviewMenu" style="gap:9px;margin-top:8px">
 <button class="review-choice" id="readReviews"><span class="rvi">📖</span><span><b>Read Reviews</b><small><span id="rvMenuCount">See what other members think</span></small></span></button>
@@ -537,6 +553,7 @@ function renderBm(){
   const st=bmState(bmCur),it=itemMap.get(bmCur)||{};
   $("bmTitle").textContent=it.title||"";
   document.querySelectorAll(".bmopt").forEach(b=>b.classList.toggle("on",!!st[b.dataset.k]));
+  $("watchRating").classList.add("hidden");
   const tg1=bmCur+(bmCur.includes("?")?"&":"?")+"comment=1";
   $("bmTg").setAttribute("href",tg1);
 }
@@ -550,8 +567,8 @@ async function bmAct(action,rating){
   const it=itemMap.get(bmCur)||{};
   try{
     const d=await api("/api/bookmarks",{method:"POST",body:JSON.stringify({link:bmCur,action,rating,title:it.title||""})});
-    applyState(bmCur,d.state);renderBm();loadStats();
-  }catch(e){$("bmErr").textContent=e.message}
+    applyState(bmCur,d.state);renderBm();loadStats();return true;
+  }catch(e){$("bmErr").textContent=e.message;return false}
 }
 function renderInfo(){
   const d=bmInfo;if(!d||d.link===undefined)return;
@@ -605,7 +622,16 @@ function closeBm(){
   $("bmSheet").classList.add("hidden");
   if(bmDirty&&!$("bookmarks").classList.contains("hidden")){bmDirty=false;loadBookmarks()}
 }
-document.querySelectorAll(".bmopt").forEach(b=>b.onclick=()=>{const k=b.dataset.k;bmAct(bmState(bmCur)[k]?BM_OFF[k]:BM_ON[k])});
+document.querySelectorAll(".bmopt").forEach(b=>b.onclick=async()=>{
+  const k=b.dataset.k,wasOn=!!bmState(bmCur)[k];
+  const ok=await bmAct(wasOn?BM_OFF[k]:BM_ON[k]);
+  if(ok&&k==="seen"&&!wasOn){$("watchRating").classList.remove("hidden")}
+});
+$("watchRatingStars").querySelectorAll("[data-rating]").forEach(b=>b.onclick=async()=>{
+  const rating=Number(b.dataset.rating);
+  if(await bmAct("rate",rating)){$("watchRating").classList.add("hidden")}
+});
+$("watchRatingSkip").onclick=()=>$("watchRating").classList.add("hidden");
 $("bmClose").onclick=closeBm;$("bmBack").onclick=closeBm;
 $("readReviews").onclick=()=>$("bmSheet").classList.add("review-read-mode");
 $("writeReview").onclick=()=>$("bmSheet").classList.add("review-write-mode");
