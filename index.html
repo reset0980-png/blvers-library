@@ -144,6 +144,18 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .swatches{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
 .swatches button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0;cursor:pointer}
 .swatches button.on{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
+#dupModal{position:fixed;inset:0;z-index:210;background:rgba(5,5,7,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+#dupModal.hidden{display:none}
+#dupModal .box{width:100%;max-width:420px;max-height:86vh;overflow:auto;background:#15161a;border:1px solid var(--line);border-radius:16px;padding:18px}
+#dupModal h3{margin:0 0 6px;color:var(--gold);font-size:18px}
+#dupModal .dl{display:grid;gap:8px;margin:12px 0}
+#dupModal .di{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #2e2920;border-radius:10px;background:#101114}
+#dupModal .di b{overflow-wrap:anywhere}
+#dupModal .di a{color:var(--gold);white-space:nowrap}
+#dupModal .tagu,#dupModal .tagr{font-size:11px;border-radius:999px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
+#dupModal .tagu{color:#9fd8a8;border-color:#3d6b45}
+#dupModal .tagr{color:#e6c84a;border-color:#6b5d25}
+#dupModal .acts{display:grid;gap:8px;margin-top:6px}
 #lightbox{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.97);display:flex;align-items:center;justify-content:center;padding:16px}
 #lightbox.hidden{display:none}
 #lightbox img{max-width:100%;max-height:86vh;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -350,6 +362,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 
 <button class="fab" id="fab"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Contact admin<span id="fabDot" class="dot hidden"></span></button>
 
+<div id="dupModal" class="hidden" role="dialog" aria-label="Possible match"><div class="box"><h3>Possible match found</h3><div class="muted small">Please check these before submitting.</div><div class="dl" id="dupList"></div><div class="acts"><button class="btn" id="dupCancel">Cancel, it's the same drama</button><button class="btn primary" id="dupGo">Submit, it's a different drama</button></div></div></div>
 <div id="lightbox" class="hidden" role="dialog" aria-label="Poster"><button class="lbx" id="lbClose" aria-label="Close">×</button><div class="lbt" id="lbTitle"></div><img id="lbImg" alt="Poster"></div>
 <div id="bmSheet" class="overlay hidden">
 <div class="backdrop" id="bmBack"></div>
@@ -780,8 +793,7 @@ $("sendRequest").onclick=async()=>{
         return;
       }
       if(e.status===409&&e.data?.duplicate){
-        const found=[...(e.data.requests||[]).map(x=>x.title),...(e.data.dramas||[]).map(x=>x.title)].join(", ");
-        if(!confirm(`Possible duplicate found: ${found}. Submit anyway?`)){msg.textContent="Submission cancelled.";return}
+        if(!(await askDuplicate(e.data))){msg.textContent="Submission cancelled.";return}
         body.confirm_duplicate=true;
         d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)});
       }else throw e;
@@ -837,6 +849,19 @@ function admShow(name){
 document.querySelectorAll("#subnav .chip").forEach(b=>b.onclick=()=>admShow(b.dataset.sub));
 function setAdminBadges(n){setBadge($("admBadge"),n);setBadge($("subMsgBadge"),n)}
 async function checkAdminUnread(){try{const d=await api("/api/admin/messages");setAdminBadges(d.unread_total||0)}catch(e){}}
+
+function askDuplicate(data){
+  return new Promise(resolve=>{
+    const rows=[
+      ...(data.dramas||[]).map(x=>{const l=safeUrl(x.watch_link);return `<div class="di"><div><span class="tagu">Uploaded</span><br><b>${esc(x.title)}</b></div>${l&&/t\.me\//i.test(l)?`<a href="${esc(l)}" target="_blank" rel="noopener">Open</a>`:""}</div>`}),
+      ...(data.requests||[]).map(x=>`<div class="di"><div><span class="tagr">Requested${x.work_status?" · "+esc(x.work_status):""}</span><br><b>${esc(x.title)}</b></div></div>`)
+    ];
+    $("dupList").innerHTML=rows.join("");
+    const m=$("dupModal"),done=v=>{m.classList.add("hidden");resolve(v)};
+    $("dupCancel").onclick=()=>done(false);$("dupGo").onclick=()=>done(true);
+    m.classList.remove("hidden");
+  });
+}
 
 /* ---------- Poster viewer (stays inside the app) ---------- */
 function openPoster(src,title){$("lbImg").src=src;$("lbTitle").textContent=title||"";$("lightbox").classList.remove("hidden")}
