@@ -138,6 +138,14 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .manage-row .t{flex:1;min-width:0}
 .manage-row .btn{flex:0 0 auto}
 .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.stat{border:1px solid #2e2920;border-radius:12px;background:#101114;padding:10px 12px}
+.stat .sn{font-size:22px;font-weight:700;color:var(--gold)}
+.stat .sl{font-size:12px;color:var(--muted,#a79f8d);margin-top:2px}
+.stblock h3{margin:0 0 4px}.stblock h4{margin:14px 0 6px;font-size:13px;color:#cfc6b0;font-weight:600}
+.stlist{display:grid;gap:7px}
+.stl .stn{display:flex;justify-content:space-between;gap:10px;font-size:13px}.stl .stn span{overflow-wrap:anywhere}
+.stl .stb{height:6px;border-radius:99px;background:#24211b;margin-top:3px;overflow:hidden}.stl .stb i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .asw{border-left:5px solid var(--c,#4a4538);border-radius:8px}
 .asw select{width:100%;color:var(--c,inherit);font-weight:600}
 .adot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c,#888);margin-right:7px;vertical-align:baseline}
@@ -267,6 +275,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 </section>
 
 <section id="submit" class="hidden"><h2 class="gold">Submit a Request</h2>
+<div id="quotaNote" class="muted small" style="margin:-4px 0 8px"></div>
 <label>Drama title *</label><input id="reqTitle" maxlength="200" placeholder="Drama title">
 <label>Poster image (optional)</label><input id="reqPosterFile" type="file" accept="image/jpeg,image/png,image/webp">
 <label>Platform</label><input id="reqPlatform" placeholder="Platform">
@@ -300,6 +309,12 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <button class="chip" data-sub="dramas">Dramas</button>
 <button class="chip" data-sub="messages">Messages<span id="subMsgBadge" class="nbadge hidden"></span></button>
 <button class="chip" data-sub="admins">Admins</button>
+<button class="chip" data-sub="stats">Stats</button>
+</div>
+
+<div id="adm-stats" class="sub hidden">
+<div class="row"><button class="btn" id="statsRefresh">Refresh</button><span class="muted small" id="statsAt"></span></div>
+<div id="statsBody" class="muted" style="margin-top:10px">Loading…</div>
 </div>
 
 <div id="adm-requests" class="sub">
@@ -462,6 +477,7 @@ function tab(name){
   $("fab").classList.toggle("hidden",name==="admin");
   window.scrollTo(0,0);
   if(name==="requests")loadMine();
+  if(name==="submit")loadQuota();
   if(name==="bookmarks"){if(bmEdit){bmEdit=false;bmSel.clear();$("bmEdit").textContent="Edit";$("bmEditBar").classList.add("hidden")}loadBookmarks()}
   if(name==="admin")admShow(admSub);
   if(name==="library"){checkUnread();if(bmDirty){bmDirty=false;loadDramas().catch(()=>{})}}
@@ -770,10 +786,20 @@ async function loadMine(){
 }
 
 /* ---------- Submit request ---------- */
+function waitText(sec){const m=Math.max(1,Math.ceil(sec/60));if(m<60)return m+" minute"+(m>1?"s":"");const h=Math.ceil(m/60);return h+" hour"+(h>1?"s":"")}
+function quotaMessage(q){return `You've used all ${q.limit} requests for the last 24 hours. You can request again in about ${waitText(q.reset_seconds)}.`}
+function showQuota(q){
+  const el=$("quotaNote");
+  if(!q||q.exempt){el.textContent="";return}
+  el.textContent=q.blocked?quotaMessage(q):`${q.remaining} of ${q.limit} requests left in the last 24 hours.`;
+}
+async function loadQuota(){try{const d=await api("/api/requests/quota");showQuota(d.quota);return d.quota}catch(e){return null}}
 $("sendRequest").onclick=async()=>{
   const msg=$("submitMsg"),btn=$("sendRequest");
   btn.disabled=true;
   try{
+    const q0=await loadQuota();
+    if(q0&&q0.blocked){msg.textContent=quotaMessage(q0);return}
     msg.textContent="Submitting…";
     const file=$("reqPosterFile").files[0];
     let poster="";
@@ -782,6 +808,7 @@ $("sendRequest").onclick=async()=>{
     let d;
     try{d=await api("/api/requests",{method:"POST",body:JSON.stringify(body)})}
     catch(e){
+      if(e.status===429&&e.data?.limit_reached){showQuota(e.data.quota);msg.textContent=e.message;return}
       if(e.status===409&&e.data?.already_uploaded){
         const dr=e.data.drama||{};
         msg.innerHTML=`✦ <b>Already uploaded!</b> <b>${esc(dr.title||"This drama")}</b> is already in the library.`+(dr.watch_link&&/^https:\/\/t\.me\//i.test(dr.watch_link)?` <a href="${esc(dr.watch_link)}" target="_blank" rel="noopener">Open it</a>`:" Search for it on the Library page.");
@@ -799,6 +826,7 @@ $("sendRequest").onclick=async()=>{
       }else throw e;
     }
     msg.textContent=`Submitted! Request ID: ${d.request_id}`;
+    showQuota(d.quota);
     $("reqTitle").value="";$("reqPosterFile").value="";$("reqPlatform").value="";$("reqLink").value="";$("reqDetails").value="";
   }catch(e){msg.textContent=e.message}
   finally{btn.disabled=false}
@@ -834,6 +862,33 @@ $("sendMsg").onclick=async()=>{
   finally{btn.disabled=false}
 };
 
+/* ---------- Admin: stats ---------- */
+function stTiles(items){return `<div class="stgrid">${items.map(([n,l])=>`<div class="stat"><div class="sn">${esc(n)}</div><div class="sl">${esc(l)}</div></div>`).join("")}</div>`}
+function stBars(rows,color){
+  if(!rows||!rows.length)return `<div class="muted small">Nothing yet.</div>`;
+  const max=Math.max(1,...rows.map(r=>r.n));
+  return `<div class="stlist">${rows.map(r=>{const c=(color&&color(r.label))||"";return `<div class="stl"><div class="stn"><span>${c?`<span class="adot" style="--c:${esc(c)}"></span>`:""}${esc(r.label)}${r.avg!==undefined?` · ★ ${esc(r.avg)}`:""}</span><b>${esc(r.n)}</b></div><div class="stb"><i style="width:${Math.round(r.n/max*100)}%"></i></div></div>`}).join("")}</div>`;
+}
+function stBlock(title,inner){return `<div class="panel stblock"><h3 class="gold">${esc(title)}</h3>${inner}</div>`}
+async function loadStats(fresh){
+  const body=$("statsBody");
+  try{
+    const d=await api("/api/admin/stats"+(fresh?"?refresh=1":""));
+    const L=d.library,R=d.requests,M=d.members,T=d.top,G=d.messages;
+    const statusRows=Object.entries(R.by_status).map(([label,n])=>({label,n}));
+    body.innerHTML=
+      stBlock("Library",stTiles([[L.total,"Total dramas"],[L.today,"Added today"],[L.week,"Last 7 days"],[L.month,"Last 30 days"],[L.no_poster,"Without poster"]])+`<h4>By drama status</h4>`+stBars(L.by_status)+`<h4>By platform</h4>`+stBars(L.by_platform))+
+      stBlock("Requests",stTiles([[R.total,"All requests"],[R.active,"Active"],[R.history,"History"],[R.today,"Today"],[R.week,"Last 7 days"],[R.month,"Last 30 days"],[R.unassigned,"Active, unassigned"],[R.avg_days_to_upload===null?"—":R.avg_days_to_upload+" d","Avg. time to upload"]])+
+        `<h4>By status</h4>`+stBars(statusRows)+`<h4>Active, assigned to</h4>`+stBars(R.by_admin,adminColor)+`<h4>Top requesters</h4>`+stBars(R.top_requesters)+
+        (R.oldest_active?`<div class="muted small" style="margin-top:8px">Oldest active request: <b>${esc(R.oldest_active.title)}</b> (${esc(fmt(R.oldest_active.created_at))})</div>`:""))+
+      stBlock("Members",stTiles([[M.people,"Members using the app"],[M.saved,"Bookmarks"],[M.fav,"Favourites"],[M.want,"Want to watch"],[M.seen,"Watched"],[M.ratings,"Ratings"],[M.rating_avg===null?"—":M.rating_avg,"Average rating"],[M.likes,"Likes"],[M.dislikes,"Dislikes"],[M.reviews,"Reviews"]]))+
+      stBlock("Most popular",`<h4>Most liked</h4>`+stBars(T.liked)+`<h4>Most added to lists</h4>`+stBars(T.bookmarked)+`<h4>Best rated (3+ ratings)</h4>`+stBars(T.rated))+
+      stBlock("Contact admin messages",stTiles([[G.total,"Messages"],[G.people,"Members who wrote"],[G.unread,"Unread"]]));
+    $("statsAt").textContent="Updated "+new Date(d.generated_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  }catch(e){body.textContent=e.message||"Could not load the stats."}
+}
+$("statsRefresh").onclick=()=>loadStats(true);
+
 /* ---------- Admin: sub navigation ---------- */
 function admShow(name){
   admSub=name;
@@ -844,6 +899,7 @@ function admShow(name){
   if(name==="dramas")loadDramaManager();
   if(name==="messages")loadInbox();
   if(name==="admins")loadAdminsList();
+  if(name==="stats")loadStats(false);
   if(name!=="messages")checkAdminUnread();
 }
 document.querySelectorAll("#subnav .chip").forEach(b=>b.onclick=()=>admShow(b.dataset.sub));
