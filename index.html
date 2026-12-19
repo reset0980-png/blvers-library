@@ -29,6 +29,9 @@ input[type=file]::file-selector-button{background:var(--gold);color:#171512;bord
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
 .hidden{display:none!important}
+#login.loading{display:flex;align-items:center;gap:12px;color:var(--muted,#a79f8d)}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid #3a3326;border-top-color:var(--gold);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 .pager{display:flex;gap:8px;align-items:center;margin:16px 0}
 .pager span{flex:2;text-align:center}
 .pager .btn{flex:1}
@@ -79,6 +82,18 @@ a.card:active,a.lrow:active{transform:scale(.98)}
 .pill[data-s="Incomplete Series"],.pill[data-s="Not Found Yet"]{color:#e0884f;border-color:#e0884f}
 .pill[data-s="Uploaded"]{color:var(--ok);border-color:var(--ok)}
 .pill[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
+.pill[data-s="Merged"],select.ws[data-s="Merged"]{color:#b9a7e8;border-color:#b9a7e8}
+.dupnote{margin-top:6px;padding:6px 8px;border:1px dashed #6a5a2e;border-radius:8px;font-size:12px;color:#d9c48a}
+.dupnote .btn{margin-top:6px;padding:5px 10px;font-size:12px}
+.dgroup{margin:10px 0;padding:12px 14px}
+.dgroup .dg-title{font-weight:600;color:#f1e8cf;margin-bottom:8px}
+.dentry{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #231f15}
+.dentry img{width:38px;height:54px;border-radius:6px;object-fit:cover;background:#1d1a12;flex:none}
+.dentry .dinfo{flex:1;min-width:0;font-size:13px;color:#cfc6b0}
+.dentry .dinfo a{color:var(--gold)}
+.dentry .btn{padding:6px 10px;font-size:12px;flex:none}
+.dgactions{display:flex;justify-content:flex-end;margin-top:6px}
+.mergednote{margin-top:6px;font-size:12px;color:#b9a7e8}
 
 /* My requests */
 .req{border-left:2px solid var(--gold)}
@@ -138,14 +153,34 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .manage-row .t{flex:1;min-width:0}
 .manage-row .btn{flex:0 0 auto}
 .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
-.stat{border:1px solid #2e2920;border-radius:12px;background:#101114;padding:10px 12px}
-.stat .sn{font-size:22px;font-weight:700;color:var(--gold)}
-.stat .sl{font-size:12px;color:var(--muted,#a79f8d);margin-top:2px}
-.stblock h3{margin:0 0 4px}.stblock h4{margin:14px 0 6px;font-size:13px;color:#cfc6b0;font-weight:600}
-.stlist{display:grid;gap:7px}
-.stl .stn{display:flex;justify-content:space-between;gap:10px;font-size:13px}.stl .stn span{overflow-wrap:anywhere}
-.stl .stb{height:6px;border-radius:99px;background:#24211b;margin-top:3px;overflow:hidden}.stl .stb i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.sthero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.sthero div{padding:14px 14px 12px;border-radius:16px;background:linear-gradient(160deg,#1d1a14,#14130f);border:1px solid #302a1e}
+.sthero b{display:block;font-size:28px;line-height:1.1;color:var(--gold);font-weight:700;letter-spacing:.2px}
+.sthero span{display:block;margin-top:4px;font-size:12px;color:var(--muted,#a79f8d);letter-spacing:.3px}
+.acc{margin:12px 0 0;border:1px solid #2b2619;border-radius:16px;background:#121115;overflow:hidden}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;font-size:15px;font-weight:600;color:#e8dfc6}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .sv{margin-left:auto;font-size:13px;font-weight:600;color:var(--gold);background:#1e1b13;border:1px solid #3a3322;border-radius:99px;padding:3px 11px}
+.acc summary::after{content:"";width:8px;height:8px;border-right:2px solid #8d836b;border-bottom:2px solid #8d836b;transform:rotate(45deg);margin:-3px 2px 0 6px;transition:transform .2s}
+.acc[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.acc .accb{padding:2px 16px 16px;border-top:1px solid #231f15}
+.kv{display:grid;gap:0;margin:4px 0 2px}
+.kv div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #1d1a12;font-size:14px;color:#cfc6b0}
+.kv div:last-child{border-bottom:0}
+.kv b{color:#f1e8cf;font-weight:600;text-align:right}
+.kv .sub{display:block;font-size:11px;color:#8d836b;font-weight:400;margin-top:2px}
+.sth{margin:18px 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#8d836b;font-weight:600}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#1d1a12;margin:6px 0 10px;gap:2px}
+.stack i{display:block;height:100%;min-width:4px}
+.legend{display:grid;gap:8px;font-size:13px;color:#cfc6b0}
+.legend div{display:flex;align-items:center;gap:9px}
+.legend .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.legend b{margin-left:auto;color:#f1e8cf;font-weight:600}
+.stlist{display:grid;gap:12px}
+.stl .stn{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfc6b0}.stl .stn span{overflow-wrap:anywhere}.stl .stn b{color:#f1e8cf;font-weight:600}
+.stl .stb{height:5px;border-radius:99px;background:#1d1a12;margin-top:6px;overflow:hidden}.stl .stb i{display:block;height:100%;background:linear-gradient(90deg,#8e7740,var(--gold));border-radius:99px}
+.stmore{margin-top:10px;background:none;border:0;color:var(--gold);font-size:13px;padding:4px 0;cursor:pointer}
+.stnote{font-size:12px;color:#8d836b;margin-top:12px;line-height:1.5}
 .asw{border-left:5px solid var(--c,#4a4538);border-radius:8px}
 .asw select{width:100%;color:var(--c,inherit);font-weight:600}
 .adot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c,#888);margin-right:7px;vertical-align:baseline}
@@ -259,7 +294,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <body>
 <header><h1>BLVERS LIBRARY</h1><p>THE PRIVATE COLLECTION</p></header>
 <div class="wrap">
-<div id="login" class="panel">Open BLvers Library from its Telegram bot menu to sign in securely.</div>
+<div id="login" class="panel loading"><span class="spin"></span><span id="loginTxt">Loading…</span></div>
 <div id="app" class="hidden">
 <div class="muted" id="hello"></div>
 
@@ -333,6 +368,9 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <label>Status label on the poster</label>
 <select id="newDramaStatus"><option value="none">No status label</option><option>Ongoing</option><option>Complete</option><option>Cancelled</option></select>
 <button class="btn primary" id="addDrama">Add drama</button><div id="adminMsg" class="muted"></div>
+<hr><h3 class="gold">Library duplicates</h3>
+<p class="muted small" style="margin:0 0 8px">Finds dramas that are in the library more than once. Special episodes, bonus stories, uncut or uncensored versions and different seasons are not counted as duplicates.</p>
+<button class="btn" id="dupFind">Find duplicates</button><div id="dupMsg" class="muted small" style="margin:8px 0"></div><div id="dupGroups"></div>
 <hr><h3 class="gold">Edit Existing Dramas</h3>
 <input id="dramaManageSearch" placeholder="Find a drama to edit"><div id="dramaManageRows"></div>
 <div id="editDramaBox" class="panel hidden"><h3 class="gold">Edit Drama</h3><input id="editDramaId" type="hidden"><label>Title</label><input id="editDramaTitle">
@@ -425,7 +463,7 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 <script>
 const API="https://blvers-library-api.reset0980.workers.dev";
 const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const initData=tg?.initData||"";
+let initData=tg?.initData||"";
 let page=1,totalPages=1,sort="recent",view="grid",adminPage=1,adminPages=1,admins=[],adminArchive=false,editPoster="",admSub="requests",curUid="",msgCat="Problem",isAdminUser=false;
 const $=id=>document.getElementById(id);
 const MAX_IMG=5*1024*1024;
@@ -773,6 +811,7 @@ async function loadMine(){
       const link=safeUrl(x.link),hist=byId[x.request_id]||[];
       const meta=[x.platform?`Platform: ${esc(x.platform)}`:"",`Submitted ${esc(fmt(x.created_at))}`,x.updated_at&&x.updated_at!==x.created_at?`Updated ${esc(fmt(x.updated_at))}`:""].filter(Boolean).join("<br>");
       return `<div class="panel req"><div class="rhead">${posterBox(x.poster_url,x.title)}<div class="rmain"><div class="rid">${esc(x.request_id)}</div><div class="rtitle">${esc(x.title)}</div><div>Status <span class="pill" data-s="${esc(x.work_status)}">${esc(x.work_status)}</span></div></div></div>`
+        +(x.work_status==="Merged"?`<div class="rmeta" style="color:#b9a7e8">This is the same drama as <b>${esc(x.merged_into||"another request")}</b>, which we're already handling${x.merged_status?` (current status: <b>${esc(x.merged_status)}</b>)`:""}.${safeUrl(x.merged_link)?` <a href="${esc(safeUrl(x.merged_link))}" target="_blank" rel="noopener">Drama link</a>`:""}</div>`:"")
         +`<div class="rmeta">${meta}${link?`<br><a href="${esc(link)}" target="_blank" rel="noopener">Drama link</a>`:""}</div>`
         +(hist.length?`<details><summary>Status history</summary>${hist.map(i=>`<div class="tl">${esc(i.old_status||"New")} → ${esc(i.new_status||"")} · ${esc(fmt(i.changed_at))}</div>`).join("")}</details>`:"")
         +`</div>`;
@@ -863,31 +902,53 @@ $("sendMsg").onclick=async()=>{
 };
 
 /* ---------- Admin: stats ---------- */
-function stTiles(items){return `<div class="stgrid">${items.map(([n,l])=>`<div class="stat"><div class="sn">${esc(n)}</div><div class="sl">${esc(l)}</div></div>`).join("")}</div>`}
-function stBars(rows,color){
+const ST_COLORS={"Pending":"#c9a85c","Under Review":"#6fb1f0","Work in Progress":"#f0a04b","Ongoing":"#e6c84a","Incomplete Series":"#e0884f","Not Found Yet":"#8d836b","Uploaded":"#5fcf80","Declined":"#d96c6c","Merged":"#b9a7e8"};
+function stKv(rows){return `<div class="kv">${rows.filter(Boolean).map(([l,v,sub])=>`<div><span>${esc(l)}${sub?`<span class="sub">${esc(sub)}</span>`:""}</span><b>${esc(v)}</b></div>`).join("")}</div>`}
+function stBars(rows,color,limit=5){
   if(!rows||!rows.length)return `<div class="muted small">Nothing yet.</div>`;
   const max=Math.max(1,...rows.map(r=>r.n));
-  return `<div class="stlist">${rows.map(r=>{const c=(color&&color(r.label))||"";return `<div class="stl"><div class="stn"><span>${c?`<span class="adot" style="--c:${esc(c)}"></span>`:""}${esc(r.label)}${r.avg!==undefined?` · ★ ${esc(r.avg)}`:""}</span><b>${esc(r.n)}</b></div><div class="stb"><i style="width:${Math.round(r.n/max*100)}%"></i></div></div>`}).join("")}</div>`;
+  const one=(r,hide)=>{const c=(color&&color(r.label))||"";return `<div class="stl"${hide?' hidden data-extra="1"':""}><div class="stn"><span>${c?`<span class="adot" style="--c:${esc(c)}"></span>`:""}${esc(r.label)}${r.avg!==undefined?` · ★ ${esc(r.avg)}`:""}</span><b>${esc(r.n)}</b></div><div class="stb"><i style="width:${Math.round(r.n/max*100)}%"></i></div></div>`};
+  return `<div class="stlist">${rows.map((r,i)=>one(r,i>=limit)).join("")}</div>${rows.length>limit?`<button class="stmore" data-more="1">Show all ${rows.length}</button>`:""}`;
 }
-function stBlock(title,inner){return `<div class="panel stblock"><h3 class="gold">${esc(title)}</h3>${inner}</div>`}
-async function loadStats(fresh){
+function stStack(map){
+  const rows=Object.entries(map).filter(([,n])=>n>0),total=rows.reduce((a,[,n])=>a+n,0);
+  if(!total)return `<div class="muted small">No requests yet.</div>`;
+  return `<div class="stack">${rows.map(([l,n])=>`<i style="width:${n/total*100}%;background:${ST_COLORS[l]||"#8d836b"}" title="${esc(l)}: ${n}"></i>`).join("")}</div>`
+    +`<div class="legend">${rows.map(([l,n])=>`<div><span class="dot" style="background:${ST_COLORS[l]||"#8d836b"}"></span>${esc(l)}<b>${esc(n)}</b></div>`).join("")}</div>`;
+}
+function stAcc(id,title,value,inner,open){return `<details class="acc" id="${id}"${open?" open":""}><summary>${esc(title)}<span class="sv">${esc(value)}</span></summary><div class="accb">${inner}</div></details>`}
+async function loadAdminStats(fresh){
   const body=$("statsBody");
   try{
     const d=await api("/api/admin/stats"+(fresh?"?refresh=1":""));
     const L=d.library,R=d.requests,M=d.members,T=d.top,G=d.messages;
-    const statusRows=Object.entries(R.by_status).map(([label,n])=>({label,n}));
     body.innerHTML=
-      stBlock("Library",stTiles([[L.total,"Total dramas"],[L.today,"Added today"],[L.week,"Last 7 days"],[L.month,"Last 30 days"],[L.no_poster,"Without poster"]])+`<h4>By drama status</h4>`+stBars(L.by_status)+`<h4>By platform</h4>`+stBars(L.by_platform))+
-      stBlock("Requests",stTiles([[R.total,"All requests"],[R.active,"Active"],[R.history,"History"],[R.today,"Today"],[R.week,"Last 7 days"],[R.month,"Last 30 days"],[R.unassigned,"Active, unassigned"],[R.avg_days_to_upload===null?"—":R.avg_days_to_upload+" d","Avg. time to upload"]])+
-        `<h4>By status</h4>`+stBars(statusRows)+`<h4>Active, assigned to</h4>`+stBars(R.by_admin,adminColor)+`<h4>Top requesters</h4>`+stBars(R.top_requesters)+
-        (R.oldest_active?`<div class="muted small" style="margin-top:8px">Oldest active request: <b>${esc(R.oldest_active.title)}</b> (${esc(fmt(R.oldest_active.created_at))})</div>`:""))+
-      stBlock("Members",stTiles([[M.people,"Members using the app"],[M.saved,"Bookmarks"],[M.fav,"Favourites"],[M.want,"Want to watch"],[M.seen,"Watched"],[M.ratings,"Ratings"],[M.rating_avg===null?"—":M.rating_avg,"Average rating"],[M.likes,"Likes"],[M.dislikes,"Dislikes"],[M.reviews,"Reviews"]]))+
-      stBlock("Most popular",`<h4>Most liked</h4>`+stBars(T.liked)+`<h4>Most added to lists</h4>`+stBars(T.bookmarked)+`<h4>Best rated (3+ ratings)</h4>`+stBars(T.rated))+
-      stBlock("Contact admin messages",stTiles([[G.total,"Messages"],[G.people,"Members who wrote"],[G.unread,"Unread"]]));
+      `<div class="sthero"><div><b>${esc(L.total)}</b><span>Dramas in library</span></div><div><b>${esc(R.active)}</b><span>Active requests</span></div><div><b>${esc(M.people)}</b><span>Members using the app</span></div><div><b>${esc(G.unread)}</b><span>Unread messages</span></div></div>`
+      +stAcc("stR","Requests",R.total+" total",
+        stKv([["Active",R.active],["History",R.history],["Unassigned (active)",R.unassigned],["New requests","Today "+R.today,"Last 7 days "+R.week+" · Last 30 days "+R.month],
+          ["Average time to upload",R.avg_days_to_upload===null?"—":R.avg_days_to_upload+" days"],
+          R.oldest_active?["Oldest active request",fmt(R.oldest_active.created_at).split(",")[0],R.oldest_active.title]:null])
+        +`<div class="sth">By status</div>`+stStack(R.by_status)
+        +`<div class="sth">Active, assigned to</div>`+stBars(R.by_admin,adminColor)
+        +`<div class="sth">Top requesters</div>`+stBars(R.top_requesters),true)
+      +stAcc("stL","Library",L.total+" dramas",
+        stKv([["Added","Today "+L.today,"Last 7 days "+L.week+" · Last 30 days "+L.month],["Without a poster",L.no_poster]])
+        +`<div class="sth">By drama status</div>`+stBars(L.by_status)
+        +`<div class="sth">By platform</div>`+stBars(L.by_platform))
+      +stAcc("stM","Members",M.people+" people",
+        stKv([["Bookmarks",M.saved],["Favourites",M.fav],["Want to watch",M.want],["Watched",M.seen],["Ratings",M.ratings,M.rating_avg===null?"":"Average ★ "+M.rating_avg],["Likes / dislikes",M.likes+" / "+M.dislikes],["Reviews",M.reviews]]))
+      +stAcc("stP","Most popular","top 5",
+        `<div class="sth" style="margin-top:8px">Most liked</div>`+stBars(T.liked)
+        +`<div class="sth">Most added to lists</div>`+stBars(T.bookmarked)
+        +`<div class="sth">Best rated</div>`+stBars(T.rated)+`<div class="stnote">Best rated needs at least 3 ratings.</div>`)
+      +stAcc("stG","Contact admin",G.total+" messages",
+        stKv([["Messages",G.total],["Members who wrote",G.people],["Unread",G.unread]]));
+    body.querySelectorAll("details.acc").forEach(x=>x.addEventListener("toggle",()=>{if(x.open)body.querySelectorAll("details.acc").forEach(o=>{if(o!==x)o.open=false})}));
+    body.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{const open=b.dataset.more==="1";b.parentNode.querySelectorAll("[data-extra]").forEach(e=>e.hidden=!open);b.dataset.more=open?"0":"1";b.textContent=open?"Show less":"Show all "+b.parentNode.querySelectorAll(".stl").length});
     $("statsAt").textContent="Updated "+new Date(d.generated_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
   }catch(e){body.textContent=e.message||"Could not load the stats."}
 }
-$("statsRefresh").onclick=()=>loadStats(true);
+$("statsRefresh").onclick=()=>loadAdminStats(true);
 
 /* ---------- Admin: sub navigation ---------- */
 function admShow(name){
@@ -899,7 +960,7 @@ function admShow(name){
   if(name==="dramas")loadDramaManager();
   if(name==="messages")loadInbox();
   if(name==="admins")loadAdminsList();
-  if(name==="stats")loadStats(false);
+  if(name==="stats")loadAdminStats(false);
   if(name!=="messages")checkAdminUnread();
 }
 document.querySelectorAll("#subnav .chip").forEach(b=>b.onclick=()=>admShow(b.dataset.sub));
@@ -938,11 +999,11 @@ async function loadAdmin(){
     $("adminRows").innerHTML=d.items.map((x,i)=>{
       const poster=x.poster_url?`<a class="postercell" href="${esc(posterSrc(x.poster_url))}" data-title="${esc(x.title)}" aria-label="View poster"><img loading="lazy" alt="Poster" src="${esc(posterSrc(x.poster_url))}" onerror="this.parentNode.classList.add('broken');this.remove()"></a>`:`<span class="muted small">No poster</span>`;
       const serial=(d.page-1)*30+i+1;
-      return `<tr data-id="${esc(x.request_id)}"><td class="serial">${serial}</td><td><b>${esc(x.title)}</b></td><td>${poster}</td>`
+      return `<tr data-id="${esc(x.request_id)}"><td class="serial">${serial}</td><td><b>${esc(x.title)}</b>${x.work_status==="Merged"?`<div class="mergednote">Merged into <b>${esc(x.merged_into||"")}</b></div>`:""}${x.dup_of?`<div class="dupnote">${x.dup_of.kind==="same"?"Possible duplicate of":"Similar to"} <b>${esc(x.dup_of.request_id)}</b><br>${esc(x.dup_of.title)}<br><button class="btn merge" data-keep="${esc(x.dup_of.request_id)}">Merge into ${esc(x.dup_of.request_id)}</button></div>`:""}</td><td>${poster}</td>`
       +`<td class="rcode">${esc(x.request_id)}</td>`
       +`<td>${esc(x.first_name)}<div class="small muted">@${esc(x.username)}</div><div class="small muted">ID ${esc(x.telegram_user_id)}</div></td>`
       +`<td>${esc(x.platform)}</td>`
-      +`<td><select class="ws" data-s="${esc(x.work_status)}">${WORK.map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td>`
+      +`<td><select class="ws" data-s="${esc(x.work_status)}">${(x.work_status==="Merged"?[...WORK,"Merged"]:WORK).map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td>`
       +`<td><select class="ds">${DRAMA.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td>`
       +`<td><div class="asw" style="--c:${esc(adminColor(x.assigned_admin)||"#4a4538")}"><select class="as"><option value="">Unassigned</option>${admins.map(m=>`<option ${m.admin_name===x.assigned_admin?"selected":""}>${esc(m.admin_name)}</option>`).join("")}</select></div></td>`
       +`<td><textarea class="notes">${esc(x.admin_notes||"")}</textarea></td>`
@@ -952,6 +1013,13 @@ async function loadAdmin(){
     document.querySelectorAll("#adminRows select.ws").forEach(s=>s.onchange=()=>s.dataset.s=s.value);
     document.querySelectorAll("#adminRows select.as").forEach(s=>s.onchange=()=>s.parentNode.style.setProperty("--c",adminColor(s.value)||"#4a4538"));
     document.querySelectorAll("#adminRows .postercell").forEach(a=>a.onclick=e=>{e.preventDefault();openPoster(a.getAttribute("href"),a.dataset.title)});
+    document.querySelectorAll("#adminRows .merge").forEach(b=>b.onclick=async()=>{
+      const tr=b.closest("tr"),keep=b.dataset.keep;
+      if(!confirm(`Merge this request into ${keep}?\n\nIt moves to History as "Merged" (the member will not see "Declined"). Nothing is deleted.`))return;
+      b.disabled=true;
+      try{await api("/api/admin/requests/merge",{method:"POST",body:JSON.stringify({duplicate_id:tr.dataset.id,keep_id:keep})});loadAdmin()}
+      catch(e){showError(e);b.disabled=false}
+    });
     document.querySelectorAll(".save").forEach(b=>b.onclick=async()=>{
       const tr=b.closest("tr");
       try{
@@ -987,13 +1055,91 @@ $("addDrama").onclick=async()=>{
     const file=$("newPosterFile").files[0];
     if(file)msg.textContent="Uploading poster…";
     const poster=await uploadPoster(file,false);
-    await api("/api/admin/dramas",{method:"POST",body:JSON.stringify({title:$("newTitle").value,poster_url:poster,platform:$("newPlatform").value,watch_link:$("newWatch").value,details:$("newDetails").value,drama_status:$("newDramaStatus").value})});
+    const payload={title:$("newTitle").value,poster_url:poster,platform:$("newPlatform").value,watch_link:$("newWatch").value,details:$("newDetails").value,drama_status:$("newDramaStatus").value};
+    try{await api("/api/admin/dramas",{method:"POST",body:JSON.stringify(payload)})}
+    catch(e){
+      if(e.status===409&&e.data&&e.data.duplicate){
+        const d=e.data.drama||{};
+        if(!confirm(`"${d.title||"A drama"}" is already in the library${d.watch_link?" ("+d.watch_link+")":""}.\n\nAdd it again anyway?`)){msg.textContent="Not added, it already exists.";return}
+        await api("/api/admin/dramas",{method:"POST",body:JSON.stringify({...payload,confirm_duplicate:true})});
+      }else throw e;
+    }
     msg.textContent="Drama added.";
     $("newTitle").value="";$("newPosterFile").value="";$("newPlatform").value="";$("newWatch").value="";$("newDetails").value="";$("newDramaStatus").value="none";
     loadDramas();loadDramaManager();
   }catch(e){msg.textContent=e.message}
   finally{btn.disabled=false}
 };
+/* ---------- Admin: library duplicates (same rules as the request check on the server) ---------- */
+const VERSION_MARKERS=new Set(["special","bonu","extra","episode","ep","eps","uncut","uncensor","censor","cut","version","remake","finale","sequel","season","part","movie","ova","spinoff"]);
+function normTitleC(t){return String(t||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()}
+function looseTokens(t){
+  const out=new Set();
+  for(let w of normTitleC(t).split(" ")){
+    if(!w)continue;
+    if(w.length>4&&w.endsWith("ing"))w=w.slice(0,-3);
+    else if(w.length>4&&w.endsWith("ed"))w=w.slice(0,-2);
+    else if(w.length>3&&w.endsWith("s")&&!w.endsWith("ss"))w=w.slice(0,-1);
+    out.add(w);
+  }
+  return out;
+}
+const markerKey=set=>[...set].filter(w=>VERSION_MARKERS.has(w)||/^\d+$/.test(w)).sort().join(",");
+function isSameDrama(a,b){
+  if(!a.size||!b.size)return false;
+  if(markerKey(a)!==markerKey(b))return false;
+  let inter=0;for(const w of a)if(b.has(w))inter++;
+  if(inter===a.size&&inter===b.size)return true;
+  const small=Math.min(a.size,b.size);
+  return small>=3&&inter/(a.size+b.size-inter)>=0.9;
+}
+function findDuplicateGroups(items){
+  const toks=items.map(x=>looseTokens(x.title)),buckets=new Map();
+  toks.forEach((set,i)=>{[...set].sort((p,q)=>q.length-p.length).slice(0,3).forEach(w=>{if(!buckets.has(w))buckets.set(w,[]);buckets.get(w).push(i)})});
+  const parent=items.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i])),seen=new Set();
+  for(const list of buckets.values()){
+    if(list.length<2||list.length>80)continue;
+    for(let x=0;x<list.length;x++)for(let y=x+1;y<list.length;y++){
+      const i=list[x],j=list[y],key=i*100000+j;
+      if(seen.has(key))continue;seen.add(key);
+      if(isSameDrama(toks[i],toks[j]))parent[find(i)]=find(j);
+    }
+  }
+  const groups=new Map();
+  items.forEach((it,i)=>{const r=find(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(it)});
+  return [...groups.values()].filter(g=>g.length>1).map(g=>g.sort((a,b)=>a.id-b.id));
+}
+const postNo=l=>{const m=String(l||"").match(/\/(\d+)\/?$/);return m?"Post #"+m[1]:"No link"};
+function dupIgnored(){try{return new Set(JSON.parse(localStorage.getItem("blv_dup_ignore")||"[]"))}catch(e){return new Set()}}
+function dupIgnore(key){try{const s=dupIgnored();s.add(key);localStorage.setItem("blv_dup_ignore",JSON.stringify([...s]))}catch(e){}}
+async function findDuplicates(){
+  const msg=$("dupMsg"),box=$("dupGroups");
+  msg.textContent="Checking the library…";box.innerHTML="";
+  try{
+    const d=await api("/api/admin/dramas/titles");
+    const ignored=dupIgnored();
+    const groups=findDuplicateGroups(d.items).filter(g=>!ignored.has(g.map(x=>x.id).join("-")));
+    msg.textContent=groups.length?`${groups.length} drama${groups.length>1?"s appear":" appears"} more than once. Pick the entry to keep; the others are removed and members' bookmarks move to it.`:`No duplicates found in ${d.items.length} dramas. ✦`;
+    box.innerHTML=groups.map(g=>{
+      const key=g.map(x=>x.id).join("-");
+      return `<div class="panel dgroup" data-key="${esc(key)}"><div class="dg-title">${esc(g[0].title)}</div>`
+        +g.map(x=>{const l=safeUrl(x.watch_link);return `<div class="dentry" data-id="${x.id}">${x.poster_url?`<img loading="lazy" alt="" src="${esc(posterSrc(x.poster_url))}" onerror="this.remove()">`:`<img alt="">`}<div class="dinfo"><b>${esc(postNo(x.watch_link))}</b> · ID ${x.id}<br>${esc(fmt(x.created_at).split(",")[0]||"")}${l?` · <a href="${esc(l)}" target="_blank" rel="noopener">Open post</a>`:""}</div><button class="btn keepOne" data-id="${x.id}">Keep this</button></div>`}).join("")
+        +`<div class="dgactions"><button class="btn notDup">Not duplicates</button></div></div>`;
+    }).join("");
+    box.querySelectorAll(".keepOne").forEach(b=>b.onclick=async()=>{
+      const card=b.closest(".dgroup"),keep=Number(b.dataset.id),others=[...card.querySelectorAll(".dentry")].map(e=>Number(e.dataset.id)).filter(i=>i!==keep);
+      if(!confirm(`Keep ${postNo(d.items.find(x=>x.id===keep)?.watch_link)} and delete ${others.length} other entr${others.length>1?"ies":"y"}?\n\nMembers' bookmarks, ratings and likes move to the one you keep. The channel posts themselves are not touched.`))return;
+      card.querySelectorAll("button").forEach(x=>x.disabled=true);
+      try{
+        for(const id of others)await api("/api/admin/dramas/remove-duplicate",{method:"POST",body:JSON.stringify({delete_id:id,keep_id:keep})});
+        card.remove();loadDramas();
+        if(!box.children.length)msg.textContent="All duplicates handled. ✦";
+      }catch(e){showError(e);card.querySelectorAll("button").forEach(x=>x.disabled=false)}
+    });
+    box.querySelectorAll(".notDup").forEach(b=>b.onclick=()=>{const card=b.closest(".dgroup");dupIgnore(card.dataset.key);card.remove()});
+  }catch(e){msg.textContent=e.message}
+}
+$("dupFind").onclick=findDuplicates;
 let manageTimer=null;
 async function loadDramaManager(){
   try{
@@ -1123,9 +1269,16 @@ $("addAdmin").onclick=async()=>{
 
 /* ---------- Start ---------- */
 (async()=>{
-  if(!initData){$("login").textContent="Please open this page from the BLvers Library button in Telegram. Telegram login is required.";return}
+  const failed=(text)=>{
+    $("login").classList.remove("loading");
+    $("login").textContent=text;
+  };
+  // Telegram can take a moment to hand over the sign-in details: wait a little before giving up.
+  for(let i=0;i<20&&!initData;i++){await new Promise(r=>setTimeout(r,150));initData=tg?.initData||""}
+  if(!initData){failed("Open BLvers Library from the Telegram bot to sign in securely.");return}
   try{
-    const d=await api("/api/me");
+    let d;
+    try{d=await api("/api/me")}catch(e){if(e.status&&e.status<500&&e.status!==401&&e.status!==403)throw e;await new Promise(r=>setTimeout(r,1200));d=await api("/api/me")}
     isAdminUser=!!d.user.isAdmin;
     $("login").classList.add("hidden");$("app").classList.remove("hidden");
     $("hello").textContent=`Welcome, ${d.user.first_name}`;
@@ -1136,6 +1289,6 @@ $("addAdmin").onclick=async()=>{
     if(isAdminUser)checkAdminUnread();
     const want=new URLSearchParams(location.search).get("tab")||tg?.initDataUnsafe?.start_param||"";
     if(["library","submit","requests","bookmarks"].includes(want)||(want==="admin"&&isAdminUser))tab(want);
-  }catch(e){$("login").textContent=e.message}
+  }catch(e){failed(e.message||"Could not sign in. Please try again.")}
 })();
 </script></body></html>
