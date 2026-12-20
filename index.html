@@ -164,6 +164,10 @@ select.ws[data-s="Declined"]{color:var(--bad);border-color:var(--bad)}
 .acc summary::after{content:"";width:8px;height:8px;border-right:2px solid #8d836b;border-bottom:2px solid #8d836b;transform:rotate(45deg);margin:-3px 2px 0 6px;transition:transform .2s}
 .acc[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .acc .accb{padding:2px 16px 16px;border-top:1px solid #231f15}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px}
+.stat{border:1px solid #2b2619;border-radius:12px;background:#15130f;padding:10px 12px}
+.stat .sn{font-size:21px;font-weight:700;color:var(--gold);line-height:1.15}
+.stat .sl{font-size:12px;color:#8d836b;margin-top:3px}
 .kv{display:grid;gap:0;margin:4px 0 2px}
 .kv div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #1d1a12;font-size:14px;color:#cfc6b0}
 .kv div:last-child{border-bottom:0}
@@ -903,6 +907,7 @@ $("sendMsg").onclick=async()=>{
 
 /* ---------- Admin: stats ---------- */
 const ST_COLORS={"Pending":"#c9a85c","Under Review":"#6fb1f0","Work in Progress":"#f0a04b","Ongoing":"#e6c84a","Incomplete Series":"#e0884f","Not Found Yet":"#8d836b","Uploaded":"#5fcf80","Declined":"#d96c6c","Merged":"#b9a7e8"};
+function stTiles(items){return `<div class="stgrid">${items.filter(Boolean).map(([n,l])=>`<div class="stat"><div class="sn">${esc(n)}</div><div class="sl">${esc(l)}</div></div>`).join("")}</div>`}
 function stKv(rows){return `<div class="kv">${rows.filter(Boolean).map(([l,v,sub])=>`<div><span>${esc(l)}${sub?`<span class="sub">${esc(sub)}</span>`:""}</span><b>${esc(v)}</b></div>`).join("")}</div>`}
 function stBars(rows,color,limit=5){
   if(!rows||!rows.length)return `<div class="muted small">Nothing yet.</div>`;
@@ -925,24 +930,23 @@ async function loadAdminStats(fresh){
     body.innerHTML=
       `<div class="sthero"><div><b>${esc(L.total)}</b><span>Dramas in library</span></div><div><b>${esc(R.active)}</b><span>Active requests</span></div><div><b>${esc(M.people)}</b><span>Members using the app</span></div><div><b>${esc(G.unread)}</b><span>Unread messages</span></div></div>`
       +stAcc("stR","Requests",R.total+" total",
-        stKv([["Active",R.active],["History",R.history],["Unassigned (active)",R.unassigned],["New requests","Today "+R.today,"Last 7 days "+R.week+" · Last 30 days "+R.month],
-          ["Average time to upload",R.avg_days_to_upload===null?"—":R.avg_days_to_upload+" days"],
-          R.oldest_active?["Oldest active request",fmt(R.oldest_active.created_at).split(",")[0],R.oldest_active.title]:null])
+        stTiles([[R.total,"All requests"],[R.active,"Active"],[R.history,"History"],[R.unassigned,"Active, unassigned"],[R.today,"Today"],[R.week,"Last 7 days"],[R.month,"Last 30 days"],[R.avg_days_to_upload===null?"—":R.avg_days_to_upload+" d","Avg. time to upload"]])
+        +(R.oldest_active?`<div class="stnote">Oldest active request: <b>${esc(R.oldest_active.title)}</b> (${esc(fmt(R.oldest_active.created_at).split(",")[0])})</div>`:"")
         +`<div class="sth">By status</div>`+stStack(R.by_status)
         +`<div class="sth">Active, assigned to</div>`+stBars(R.by_admin,adminColor)
         +`<div class="sth">Top requesters</div>`+stBars(R.top_requesters),true)
       +stAcc("stL","Library",L.total+" dramas",
-        stKv([["Added","Today "+L.today,"Last 7 days "+L.week+" · Last 30 days "+L.month],["Without a poster",L.no_poster]])
+        stTiles([[L.total,"Total dramas"],[L.today,"Added today"],[L.week,"Last 7 days"],[L.month,"Last 30 days"],[L.no_poster,"Without poster"]])
         +`<div class="sth">By drama status</div>`+stBars(L.by_status)
         +`<div class="sth">By platform</div>`+stBars(L.by_platform))
       +stAcc("stM","Members",M.people+" people",
-        stKv([["Bookmarks",M.saved],["Favourites",M.fav],["Want to watch",M.want],["Watched",M.seen],["Ratings",M.ratings,M.rating_avg===null?"":"Average ★ "+M.rating_avg],["Likes / dislikes",M.likes+" / "+M.dislikes],["Reviews",M.reviews]]))
+        stTiles([[M.people,"Members using the app"],[M.saved,"Bookmarks"],[M.fav,"Favourites"],[M.want,"Want to watch"],[M.seen,"Watched"],[M.ratings,"Ratings"],[M.rating_avg===null?"—":M.rating_avg,"Average rating"],[M.likes,"Likes"],[M.dislikes,"Dislikes"],[M.reviews,"Reviews"]]))
       +stAcc("stP","Most popular","top 5",
         `<div class="sth" style="margin-top:8px">Most liked</div>`+stBars(T.liked)
         +`<div class="sth">Most added to lists</div>`+stBars(T.bookmarked)
-        +`<div class="sth">Best rated</div>`+stBars(T.rated)+`<div class="stnote">Best rated needs at least 3 ratings.</div>`)
+        +`<div class="sth">Best rated (3+ ratings)</div>`+stBars(T.rated))
       +stAcc("stG","Contact admin",G.total+" messages",
-        stKv([["Messages",G.total],["Members who wrote",G.people],["Unread",G.unread]]));
+        stTiles([[G.total,"Messages"],[G.people,"Members who wrote"],[G.unread,"Unread"]]));
     body.querySelectorAll("details.acc").forEach(x=>x.addEventListener("toggle",()=>{if(x.open)body.querySelectorAll("details.acc").forEach(o=>{if(o!==x)o.open=false})}));
     body.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{const open=b.dataset.more==="1";b.parentNode.querySelectorAll("[data-extra]").forEach(e=>e.hidden=!open);b.dataset.more=open?"0":"1";b.textContent=open?"Show less":"Show all "+b.parentNode.querySelectorAll(".stl").length});
     $("statsAt").textContent="Updated "+new Date(d.generated_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
