@@ -1008,7 +1008,7 @@ async function loadAdmin(){
       +`<td>${esc(x.first_name)}<div class="small muted">@${esc(x.username)}</div><div class="small muted">ID ${esc(x.telegram_user_id)}</div></td>`
       +`<td>${esc(x.platform)}</td>`
       +`<td><select class="ws" data-s="${esc(x.work_status)}">${(x.work_status==="Merged"?[...WORK,"Merged"]:WORK).map(s=>`<option ${s===x.work_status?"selected":""}>${s}</option>`).join("")}</select></td>`
-      +`<td><select class="ds">${DRAMA.map(s=>`<option ${s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td>`
+      +`<td><select class="ds"><option value="none" ${Number(x.drama_status_set)===1?"":"selected"}>Not set</option>${DRAMA.map(s=>`<option ${Number(x.drama_status_set)===1&&s===x.drama_status?"selected":""}>${s}</option>`).join("")}</select></td>`
       +`<td><div class="asw" style="--c:${esc(adminColor(x.assigned_admin)||"#4a4538")}"><select class="as"><option value="">Unassigned</option>${admins.map(m=>`<option ${m.admin_name===x.assigned_admin?"selected":""}>${esc(m.admin_name)}</option>`).join("")}</select></div></td>`
       +`<td><textarea class="notes">${esc(x.admin_notes||"")}</textarea></td>`
       +`<td><input class="link" value="${esc(x.link||"")}"></td>`
